@@ -1,0 +1,26 @@
+# Job routing definition
+entity.contacts_job.canonical:
+  route_name: entity.contacts_job.canonical
+  base_route: entity.contacts_job.canonical
+  title: 'View'
+
+entity.contacts_job.edit_form:
+  route_name: entity.contacts_job.edit_form
+  base_route: entity.contacts_job.canonical
+  title: 'Edit'
+
+entity.contacts_job.delete_form:
+  route_name:  entity.contacts_job.delete_form
+  base_route:  entity.contacts_job.canonical
+  title: Delete
+  weight: 10
+
+contacts_jobs.job_withdraw:
+  route_name: entity.contacts_job.withdraw_form
+  base_route: entity.contacts_job.canonical
+  title: 'Withdraw'
+
+entity.contacts_job.collection:
+  route_name: entity.contacts_job.collection
+  base_route: system.admin_content
+  title: 'Job Board'

@@ -1,0 +1,10 @@
+name: contacts_jobs_commerce
+type: module
+description: Commerce integration for the Contacts Job Board.
+package: Contacts
+core: 8.x
+dependencies:
+  - contacts_jobs:contacts_jobs
+  - commerce:commerce_order
+  - commerce:commerce_payment
+  - commerce:commerce_product

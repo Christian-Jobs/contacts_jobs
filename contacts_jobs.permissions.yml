@@ -1,0 +1,26 @@
+post new jobs:
+  title: 'Post new jobs'
+
+add job entities:
+  title: 'Create new Job entities'
+
+administer job entities:
+  title: 'Administer Job entities'
+  description: 'Allow to access the administration form to configure Job entities.'
+  restrict access: true
+
+delete job entities:
+  title: 'Delete Job entities'
+
+edit job entities:
+  title: 'Edit Job entities'
+
+edit own job entities:
+  title: 'Edit own Job entities'
+  description: 'Allow users to edit/withdraw jobs that they posted.'
+
+view published job entities:
+  title: 'View published Job entities'
+
+view unpublished job entities:
+  title: 'View unpublished Job entities'

@@ -1,0 +1,27 @@
+<?php
+
+/**
+ * @file
+ * Install and update hooks for contacts jobs module.
+ */
+
+use Drupal\Core\Field\BaseFieldDefinition;
+
+/**
+ * @file
+ * Install, update and uninstall functions.
+ */
+
+/**
+ * Adds the withdrawn field to the job entity.
+ */
+function contacts_jobs_update_8001() {
+  $field = BaseFieldDefinition::create('timestamp')
+    ->setLabel(t('Withdrawn'))
+    ->setDescription(t('The time the job was withdrawn'))
+    ->setDisplayConfigurable('form', FALSE)
+    ->setDisplayConfigurable('view', FALSE);
+
+  \Drupal::entityDefinitionUpdateManager()
+    ->installFieldStorageDefinition('withdrawn', 'contacts_job', 'contacts_jobs', $field);
+}

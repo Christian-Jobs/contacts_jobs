@@ -1,0 +1,9 @@
+uuid: 7b96d303-b9ee-4dcc-9b42-43bbfdb0abb1
+langcode: en
+status: true
+dependencies: {  }
+name: 'Job regions'
+vid: job_region
+description: ''
+hierarchy: 0
+weight: 0

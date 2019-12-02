@@ -1,0 +1,11 @@
+name: Contacts Jobs
+description: "Provides a job board for Contacts."
+package: Contacts
+type: module
+core: 8.x
+
+dependencies:
+  - drupal:system (>=8.5.0)
+  - drupal:views
+  - facets:facets
+  - search_api:search_api

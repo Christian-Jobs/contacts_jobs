@@ -1,0 +1,47 @@
+contacts_jobs_commerce.contacts_job.payment:
+  path: '/job/{contacts_job}/{workflow}/pay'
+  defaults:
+    _form: 'Drupal\contacts_jobs_commerce\Form\PaymentDetailsForm'
+    _title: 'Pay for you Job advert'
+  requirements:
+    _entity_access: 'contacts_job.update'
+  options:
+    parameters:
+      contacts_job:
+        type: 'entity:contacts_job'
+
+contacts_jobs_commerce.contacts_job.payment_process:
+  path: '/job/{contacts_job}/{workflow}/process-payment'
+  defaults:
+    _form: 'Drupal\contacts_jobs_commerce\Form\PaymentProcessForm'
+    _title: 'Pay for you Job advert'
+  requirements:
+    _entity_access: 'contacts_job.update'
+  options:
+    parameters:
+      contacts_job:
+        type: 'entity:contacts_job'
+
+contacts_jobs_commerce.payment.return:
+  path: '/job/payment/{commerce_order}/{workflow}/return'
+  defaults:
+    _title: 'Payment return'
+    _controller: '\Drupal\contacts_jobs_commerce\Controller\PaymentReturnController::return'
+  requirements:
+    _access: 'TRUE'
+  options:
+    parameters:
+      commerce_order:
+        type: 'entity:commerce_order'
+
+contacts_jobs_commerce.payment.cancel:
+  path: '/job/payment/{commerce_order}/{workflow}/cancel'
+  defaults:
+    _title: 'Payment return'
+    _controller: '\Drupal\contacts_jobs_commerce\Controller\PaymentReturnController::cancel'
+  requirements:
+    _access: 'TRUE'
+  options:
+    parameters:
+      commerce_order:
+        type: 'entity:commerce_order'

@@ -1,0 +1,6 @@
+services:
+  contacts_jobs.user_cancel_confirm.job_subscriber:
+    class: Drupal\contacts_jobs\EventSubscriber\JobUserCancelConfirmSubscriber
+    arguments: ['@database']
+    tags:
+      - { name: event_subscriber }

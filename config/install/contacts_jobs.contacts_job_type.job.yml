@@ -1,0 +1,6 @@
+uuid: e4c8f767-57fb-4f80-8752-eb0983659311
+langcode: en
+status: true
+dependencies: {  }
+id: job
+label: 'Job listing'

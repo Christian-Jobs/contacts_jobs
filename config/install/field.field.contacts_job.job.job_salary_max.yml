@@ -1,0 +1,19 @@
+uuid: f99078c0-3162-4989-b850-968115c03e7d
+langcode: en
+status: true
+dependencies:
+  config:
+    - contacts_jobs.contacts_job_type.job
+    - field.storage.contacts_job.job_salary_max
+id: contacts_job.job.job_salary_max
+field_name: job_salary_max
+entity_type: contacts_job
+bundle: job
+label: 'Salary (Max)'
+description: "The upper limit for the salary. Please leave this blank if you do not want to provide a range.<br />\r\n<strong>Please only put numbers in this field. Do not add '£' or other formatting.</strong>"
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

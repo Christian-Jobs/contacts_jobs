@@ -1,0 +1,10 @@
+uuid: 0d756677-a50b-45e9-a7bb-f9edc2546349
+langcode: en
+status: true
+dependencies:
+  module:
+    - contacts_jobs
+id: contacts_job.listing
+label: Listing
+targetEntityType: contacts_job
+cache: true

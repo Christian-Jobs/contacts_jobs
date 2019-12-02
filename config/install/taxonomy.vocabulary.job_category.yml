@@ -1,0 +1,9 @@
+uuid: bd5d2f3b-cfb6-4543-aa02-c4ccc352fa75
+langcode: en
+status: true
+dependencies: {  }
+name: 'Job categories'
+vid: job_category
+description: ''
+hierarchy: 0
+weight: 0
