@@ -198,7 +198,7 @@ class JobListingsControlsBlock extends BlockBase implements ContainerFactoryPlug
     }
 
     if ($this->currentUser->isAnonymous()) {
-      return $build['links'];
+      return $build;
     }
 
     $build['links']['#cache']['tags'][] = 'contacts_job:user:' . $this->currentUser->id();
