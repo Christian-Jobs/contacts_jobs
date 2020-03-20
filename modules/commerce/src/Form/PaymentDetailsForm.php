@@ -274,6 +274,7 @@ class PaymentDetailsForm extends FormBase {
       ]);
     }
     $inline_form = $this->inlineFormManager->createInstance('customer_profile', [
+      'profile_scope' => 'billing',
       'available_countries' => $this->order->getStore()->getBillingCountries(),
     ], $billing_profile);
 
