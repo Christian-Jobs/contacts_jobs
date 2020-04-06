@@ -173,7 +173,7 @@ class JobListingsControlsBlock extends BlockBase implements ContainerFactoryPlug
       '#theme' => 'links',
       '#set_active_class' => FALSE,
       '#cache' => [
-        'context' => ['user'],
+        'contexts' => ['user'],
       ],
     ];
 
