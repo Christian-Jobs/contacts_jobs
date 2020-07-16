@@ -7,7 +7,7 @@ use Drupal\Core\Field\FormatterBase;
 use Drupal\contacts_jobs\Plugin\Field\FieldType\SalaryItem;
 
 /**
- * Class SalaryDefault
+ * Class SalaryDefault.
  *
  * @FieldFormatter(
  *   id = "contacts_jobs_salary_default",
@@ -44,8 +44,8 @@ class SalaryDefault extends FormatterBase {
     ];
     foreach ($items as $delta => $item) {
       $period_formatted = $periods[$item->type ?: SalaryItem::TYPE_PA];
-      $min_formatted = $item->min.$item->currency_code;
-      $max_formatted = $item->max.$item->currency_code;
+      $min_formatted = $item->min . $item->currency_code;
+      $max_formatted = $item->max . $item->currency_code;
 
       if (\Drupal::moduleHandler()->moduleExists('commerce_price')) {
         /** @var \CommerceGuys\Intl\Formatter\CurrencyFormatterInterface $currency_formatter */
@@ -64,7 +64,7 @@ class SalaryDefault extends FormatterBase {
           ],
         ];
       }
-      else if (empty($item->max) || $item->max == '0') {
+      elseif (empty($item->max) || $item->max == '0') {
         $elements[$delta] = [
           '#type' => 'inline_template',
           '#template' => 'More than {{ min }} {{ period }}',
@@ -74,7 +74,7 @@ class SalaryDefault extends FormatterBase {
           ],
         ];
       }
-      else if ($item->min != $item->max) {
+      elseif ($item->min != $item->max) {
         // The text value has no text format assigned to it, so the user input
         // should equal the output, including newlines.
         $elements[$delta] = [
@@ -101,4 +101,5 @@ class SalaryDefault extends FormatterBase {
 
     return $elements;
   }
+
 }

@@ -8,7 +8,6 @@ use Drupal\Core\Field\BaseFieldDefinition;
 use Drupal\Core\Entity\ContentEntityBase;
 use Drupal\Core\Entity\EntityChangedTrait;
 use Drupal\Core\Entity\EntityTypeInterface;
-use Drupal\Core\Field\FieldStorageDefinitionInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\user\UserInterface;
 
@@ -333,7 +332,7 @@ class Job extends ContentEntityBase implements JobInterface {
       ->setDisplayConfigurable('form', TRUE)
       ->setDisplayConfigurable('view', TRUE);
 
-    // Salary
+    // Salary.
     $fields['job_salary'] = BaseFieldDefinition::create('contacts_jobs_salary')
       ->setLabel(new TranslatableMarkup('Salary'))
       ->setDisplayOptions('view', [
@@ -346,8 +345,8 @@ class Job extends ContentEntityBase implements JobInterface {
           'label' => [
             'from' => new TranslatableMarkup('Between'),
             'to' => new TranslatableMarkup('and'),
-          ]
-        ]
+          ],
+        ],
       ])
       ->setDisplayConfigurable('view', TRUE)
       ->setDisplayConfigurable('form', TRUE);

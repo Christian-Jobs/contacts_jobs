@@ -8,7 +8,7 @@ use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\TypedData\DataDefinition;
 
 /**
- * Class SalaryItem
+ * Class SalaryItem.
  *
  * @FieldType(
  *   id = "contacts_jobs_salary",
@@ -52,10 +52,10 @@ class SalaryItem extends FieldItemBase {
    */
   public static function defaultFieldSettings() {
     return parent::defaultFieldSettings() + [
-          'allowed_currency_codes' => [
-            'GBP' => 'GBP',
-          ],
-        ];
+      'allowed_currency_codes' => [
+        'GBP' => 'GBP',
+      ],
+    ];
   }
 
   /**

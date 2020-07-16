@@ -1,10 +1,11 @@
 <?php
 
 namespace Drupal\contacts_jobs_place\Plugin\PlaceHandler;
+
 use Drupal\contacts_jobs_place\Entity\Place;
 
 /**
- * Class SimpleAddressPlaceHandler
+ * Class SimpleAddressPlaceHandler.
  *
  * @PlaceHandler(
  *   id = "address",
@@ -47,4 +48,5 @@ class SimpleAddressPlaceHandler extends AddressPlaceHandlerBase {
       $place->set('name', $place->address->address_line1);
     }
   }
+
 }

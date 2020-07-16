@@ -1,11 +1,12 @@
 <?php
 
 namespace Drupal\contacts_jobs\Plugin\Field\FieldFormatter;
+
 use Drupal\Core\Field\FieldItemListInterface;
 use Drupal\Core\Field\FormatterBase;
 
 /**
- * Class SalaryDescription
+ * Class SalaryDescription.
  *
  * @FieldFormatter(
  *   id = "contacts_jobs_salary_description",
@@ -46,4 +47,5 @@ class SalaryDescription extends FormatterBase {
 
     return $elements;
   }
+
 }

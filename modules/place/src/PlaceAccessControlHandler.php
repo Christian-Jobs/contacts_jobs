@@ -8,7 +8,7 @@ use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Session\AccountInterface;
 
 /**
- * Class PlaceAccessControlHandler
+ * Class PlaceAccessControlHandler.
  *
  * @package Drupal\contacts_jobs_place
  */

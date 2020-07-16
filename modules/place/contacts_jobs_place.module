@@ -1,5 +1,10 @@
 <?php
 
+/**
+ * @file
+ * Contains contacts_jobs_place.module.
+ */
+
 use Drupal\contacts_jobs_place\Entity\Place;
 use Drupal\Core\Entity\EntityTypeInterface;
 use Drupal\Core\Field\BaseFieldDefinition;
@@ -56,7 +61,7 @@ function contacts_jobs_place_modules_installed(array $modules) {
 }
 
 /**
- * Implements hook_entity_base_field_info()
+ * Implements hook_entity_base_field_info().
  */
 function contacts_jobs_place_entity_base_field_info(EntityTypeInterface $entity_type) {
   $fields = [];

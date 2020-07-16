@@ -12,7 +12,7 @@ use Drupal\user\EntityOwnerInterface;
 use Drupal\user\EntityOwnerTrait;
 
 /**
- * Class Place
+ * Class Place.
  *
  * @ContentEntityType(
  *   id = "contacts_jobs_place",
@@ -20,7 +20,7 @@ use Drupal\user\EntityOwnerTrait;
  *   base_table = "contacts_jobs_place",
  *   revision_table = "contacts_jobs_place_revision",
  *   handlers = {
- *     "storage" = "Drupal\contacts_jobs_place\PlaceStorage",
+ *     "storage" = "Drupal\Core\Entity\Sql\SqlContentEntityStorage",
  *     "access" = "Drupal\contacts_jobs_place\PlaceAccessControlHandler",
  *   },
  *   entity_keys = {
@@ -35,13 +35,11 @@ use Drupal\user\EntityOwnerTrait;
  *
  * @package Drupal\contacts_jobs_place\Entity
  */
-class Place extends ContentEntityBase implements  EntityOwnerInterface {
+class Place extends ContentEntityBase implements EntityOwnerInterface {
   use EntityOwnerTrait;
 
   /**
-   * @param \Drupal\Core\Entity\EntityTypeInterface $entity_type
-   *
-   * @return array|\Drupal\Core\Field\FieldDefinitionInterface[]
+   * {@inheritdoc}
    */
   public static function baseFieldDefinitions(EntityTypeInterface $entity_type) {
     $fields = parent::baseFieldDefinitions($entity_type);
@@ -74,7 +72,8 @@ class Place extends ContentEntityBase implements  EntityOwnerInterface {
       $plugin = $manager->createInstance($bundle);
       $fields += $plugin->fieldDefinitions($base_field_definitions);
     }
-    catch (PluginNotFoundException $e) {}
+    catch (PluginNotFoundException $e) {
+    }
 
     return $fields;
   }
@@ -101,6 +100,7 @@ class Place extends ContentEntityBase implements  EntityOwnerInterface {
    * Get the place handler.
    *
    * @return \Drupal\contacts_jobs_place\Plugin\PlaceHandler\PlaceHandlerInterface
+   *   The place handler.
    */
   protected function placeHandler() {
     $manager = \Drupal::service('plugin.manager.contacts_jobs_place.place_handler');

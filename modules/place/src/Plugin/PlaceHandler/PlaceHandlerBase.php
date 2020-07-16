@@ -2,17 +2,17 @@
 
 namespace Drupal\contacts_jobs_place\Plugin\PlaceHandler;
 
-use Drupal\Core\Field\BaseFieldDefinition;
 use Drupal\Core\Plugin\PluginBase;
 use Drupal\entity\BundleFieldDefinition;
 use Drupal\contacts_jobs_place\Entity\Place;
 
+/**
+ * PlaceHandlerBase.
+ */
 class PlaceHandlerBase extends PluginBase implements PlaceHandlerInterface {
 
   /**
-   * Get the field definitions associated with this place handler
-   *
-   * @return \Drupal\Core\Field\BaseFieldDefinition[]
+   * {@inheritdoc}
    */
   public function fieldDefinitions(array $base_field_definitions) {
     $fields = [];
@@ -29,9 +29,7 @@ class PlaceHandlerBase extends PluginBase implements PlaceHandlerInterface {
   }
 
   /**
-   * Act just before a place is saved.
-   *
-   * @param \Drupal\contacts_jobs_place\Entity\Place $place
+   * {@inheritdoc}
    */
   public function onPreSave(Place $place) {
   }

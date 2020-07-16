@@ -8,7 +8,7 @@ use Drupal\Core\StringTranslation\TranslationInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
- * Class PlacePermissions
+ * Class PlacePermissions.
  *
  * @package Drupal\contacts_jobs_place
  */
@@ -17,6 +17,8 @@ class PlacePermissions implements ContainerInjectionInterface {
   use StringTranslationTrait;
 
   /**
+   * The place plugin manager.
+   *
    * @var \Drupal\contacts_jobs_place\PlaceHandlerPluginManager|null
    */
   protected $handlerManager = NULL;
@@ -43,6 +45,9 @@ class PlacePermissions implements ContainerInjectionInterface {
    * PlacePermissions constructor.
    *
    * @param \Drupal\contacts_jobs_place\PlaceHandlerPluginManager $handler_manager
+   *   The place plugin manager.
+   * @param \Drupal\Core\StringTranslation\TranslationInterface $string_translation
+   *   The string translation service.
    */
   public function __construct(PlaceHandlerPluginManager $handler_manager, TranslationInterface $string_translation) {
     $this->handlerManager = $handler_manager;
@@ -50,7 +55,10 @@ class PlacePermissions implements ContainerInjectionInterface {
   }
 
   /**
-   * Get permissions for place entities
+   * Get permissions for place entities.
+   *
+   * @return array
+   *   Permissions array for place entities.
    */
   public function permissions() {
     $permissions = [];
@@ -81,4 +89,5 @@ class PlacePermissions implements ContainerInjectionInterface {
 
     return $permissions;
   }
+
 }

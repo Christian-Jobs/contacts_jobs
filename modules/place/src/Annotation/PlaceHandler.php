@@ -31,4 +31,5 @@ class PlaceHandler extends Plugin {
    * @var string
    */
   public $label;
+
 }

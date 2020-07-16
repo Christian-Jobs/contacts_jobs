@@ -1,10 +1,4 @@
 <?php
-/**
- * Created by PhpStorm.
- * User: Rob
- * Date: 18/02/2019
- * Time: 14:14
- */
 
 namespace Drupal\contacts_jobs_place;
 
@@ -12,6 +6,9 @@ use Drupal\Core\Cache\CacheBackendInterface;
 use Drupal\Core\Extension\ModuleHandlerInterface;
 use Drupal\Core\Plugin\DefaultPluginManager;
 
+/**
+ * PlaceHandlerPluginManager.
+ */
 class PlaceHandlerPluginManager extends DefaultPluginManager {
 
   /**
@@ -36,4 +33,5 @@ class PlaceHandlerPluginManager extends DefaultPluginManager {
     $this->alterInfo('place_handler');
     $this->setCacheBackend($cache_backend, 'place_handler');
   }
+
 }

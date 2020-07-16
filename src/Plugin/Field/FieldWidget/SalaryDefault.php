@@ -17,7 +17,6 @@ use Drupal\contacts_jobs\Plugin\Field\FieldType\SalaryItem;
  *     "contacts_jobs_salary"
  *   }
  * )
- *
  */
 class SalaryDefault extends WidgetBase {
 
@@ -33,8 +32,8 @@ class SalaryDefault extends WidgetBase {
       '#attached' => [
         'library' => [
           'contacts_jobs/contacts_jobs.salary.widget',
-        ]
-      ]
+        ],
+      ],
     ];
     $element['min'] = [
       '#type' => 'textfield',
@@ -44,7 +43,7 @@ class SalaryDefault extends WidgetBase {
       '#default_value' => number_format((float) $items->get($delta)->min, 2),
       '#wrapper_attributes' => [
         'class' => ['inline-item'],
-      ]
+      ],
     ];
     $element['max'] = [
       '#type' => 'textfield',
@@ -54,14 +53,14 @@ class SalaryDefault extends WidgetBase {
       '#default_value' => number_format((float) $items->get($delta)->max, 2),
       '#wrapper_attributes' => [
         'class' => ['inline-item'],
-      ]
+      ],
     ];
     $element['currency_code'] = [
       '#type' => 'value',
       '#value' => $items->get($delta)->currency_code,
       '#wrapper_attributes' => [
         'class' => ['inline-item'],
-      ]
+      ],
     ];
 
     if (\Drupal::moduleHandler()->moduleExists('commerce_price')) {
@@ -107,7 +106,7 @@ class SalaryDefault extends WidgetBase {
         '#default_value' => $items->get($delta)->currency_code,
         '#wrapper_attributes' => [
           'class' => ['inline-item'],
-        ]
+        ],
       ];
     }
 
@@ -125,7 +124,7 @@ class SalaryDefault extends WidgetBase {
       '#default_value' => $items->get($delta)->type,
       '#wrapper_attributes' => [
         'class' => ['inline-item'],
-      ]
+      ],
     ];
 
     $element['desc'] = [
@@ -137,4 +136,5 @@ class SalaryDefault extends WidgetBase {
 
     return $element;
   }
+
 }

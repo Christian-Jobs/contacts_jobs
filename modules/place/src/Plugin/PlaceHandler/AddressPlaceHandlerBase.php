@@ -2,12 +2,14 @@
 
 namespace Drupal\contacts_jobs_place\Plugin\PlaceHandler;
 
-use Drupal\Core\Field\BaseFieldDefinition;
 use Drupal\Core\Locale\CountryManager;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\entity\BundleFieldDefinition;
 use Drupal\contacts_jobs_place\Entity\Place;
 
+/**
+ * AddressPlaceHandlerBase.
+ */
 class AddressPlaceHandlerBase extends PlaceHandlerBase {
 
   /**
@@ -16,7 +18,7 @@ class AddressPlaceHandlerBase extends PlaceHandlerBase {
   public function fieldDefinitions(array $base_field_definitions) {
     $fields = parent::fieldDefinitions($base_field_definitions);
 
-    $fields['address'] =  BundleFieldDefinition::create('address')
+    $fields['address'] = BundleFieldDefinition::create('address')
       ->setLabel(new TranslatableMarkup('Postal Address'))
       ->setRevisionable(TRUE)
       ->setProvider('contacts_jobs_place')
@@ -92,4 +94,5 @@ class AddressPlaceHandlerBase extends PlaceHandlerBase {
 
     $place->set('geo', $result);
   }
+
 }

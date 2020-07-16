@@ -1,5 +1,10 @@
 <?php
 
+/**
+ * @file
+ * Contains contacts_jobs_place.install.
+ */
+
 use Drupal\contacts_jobs_place\Entity\Place;
 use Drupal\Core\Field\BaseFieldDefinition;
 use Drupal\Core\Field\FieldStorageDefinitionInterface;
