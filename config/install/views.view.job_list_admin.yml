@@ -2,8 +2,14 @@ uuid: b503a17b-3c0a-46bc-82bd-3164035c2342
 langcode: en
 status: true
 dependencies:
+  config:
+    - field.storage.contacts_job.job_hours
   module:
-  - contacts_jobs
+    - contacts_jobs
+    - name
+    - options
+    - profile
+    - user
 id: job_list_admin
 label: 'Job List (Admin)'
 module: views
@@ -11,7 +17,6 @@ description: ''
 tag: ''
 base_table: contacts_job
 base_field: id
-core: 8.x
 display:
   default:
     display_plugin: default
@@ -20,8 +25,9 @@ display:
     position: 0
     display_options:
       access:
-        type: none
-        options: {  }
+        type: perm
+        options:
+          perm: 'administer job entities'
       cache:
         type: tag
         options: {  }
@@ -44,7 +50,7 @@ display:
           sort_asc_label: Asc
           sort_desc_label: Desc
       pager:
-        type: mini
+        type: full
         options:
           items_per_page: 20
           offset: 0
@@ -53,6 +59,8 @@ display:
           tags:
             previous: ‹‹
             next: ››
+            first: '« First'
+            last: 'Last »'
           expose:
             items_per_page: true
             items_per_page_label: 'Items per page'
@@ -61,6 +69,7 @@ display:
             items_per_page_options_all_label: '- All -'
             offset: false
             offset_label: Offset
+          quantity: 9
       style:
         type: table
         options:
@@ -93,16 +102,13 @@ display:
           default_field_elements: true
       fields:
         title:
+          id: title
           table: contacts_job
           field: title
-          id: title
-          entity_type: null
-          entity_field: title
-          plugin_id: field
           relationship: none
           group_type: group
           admin_label: ''
-          label: ''
+          label: 'Job title'
           exclude: false
           alter:
             alter_text: false
@@ -135,7 +141,7 @@ display:
           element_class: ''
           element_label_type: ''
           element_label_class: ''
-          element_label_colon: true
+          element_label_colon: false
           element_wrapper_type: ''
           element_wrapper_class: ''
           element_default_classes: true
@@ -145,7 +151,8 @@ display:
           hide_alter_empty: true
           click_sort_column: value
           type: string
-          settings: {  }
+          settings:
+            link_to_entity: false
           group_column: value
           group_columns: {  }
           group_rows: true
@@ -156,79 +163,17 @@ display:
           multi_type: separator
           separator: ', '
           field_api_classes: false
-        type:
-          id: type
-          table: contacts_job
-          field: type
-          relationship: none
-          group_type: group
-          admin_label: ''
-          label: 'Job type'
-          exclude: false
-          alter:
-            alter_text: false
-            text: ''
-            make_link: false
-            path: ''
-            absolute: false
-            external: false
-            replace_spaces: false
-            path_case: none
-            trim_whitespace: false
-            alt: ''
-            rel: ''
-            link_class: ''
-            prefix: ''
-            suffix: ''
-            target: ''
-            nl2br: false
-            max_length: 0
-            word_boundary: true
-            ellipsis: true
-            more_link: false
-            more_link_text: ''
-            more_link_path: ''
-            strip_tags: false
-            trim: false
-            preserve_tags: ''
-            html: false
-          element_type: ''
-          element_class: ''
-          element_label_type: ''
-          element_label_class: ''
-          element_label_colon: true
-          element_wrapper_type: ''
-          element_wrapper_class: ''
-          element_default_classes: true
-          empty: ''
-          hide_empty: false
-          empty_zero: false
-          hide_alter_empty: true
-          click_sort_column: target_id
-          type: entity_reference_label
-          settings:
-            link: true
-          group_column: target_id
-          group_columns: {  }
-          group_rows: true
-          delta_limit: 0
-          delta_offset: 0
-          delta_reversed: false
-          delta_first_last: false
-          multi_type: separator
-          separator: ', '
-          field_api_classes: false
-          entity_type: contacts_job
-          entity_field: type
+          entity_type: null
+          entity_field: title
           plugin_id: field
-        uid:
-          id: uid
+        publish_start:
+          id: publish_start
           table: contacts_job
-          field: uid
+          field: publish_start
           relationship: none
           group_type: group
           admin_label: ''
-          label: Poster
+          label: Published
           exclude: false
           alter:
             alter_text: false
@@ -261,7 +206,7 @@ display:
           element_class: ''
           element_label_type: ''
           element_label_class: ''
-          element_label_colon: true
+          element_label_colon: false
           element_wrapper_type: ''
           element_wrapper_class: ''
           element_default_classes: true
@@ -269,11 +214,13 @@ display:
           hide_empty: false
           empty_zero: false
           hide_alter_empty: true
-          click_sort_column: target_id
-          type: entity_reference_label
+          click_sort_column: value
+          type: timestamp
           settings:
-            link: true
-          group_column: target_id
+            date_format: medium
+            custom_date_format: ''
+            timezone: ''
+          group_column: value
           group_columns: {  }
           group_rows: true
           delta_limit: 0
@@ -284,7 +231,7 @@ display:
           separator: ', '
           field_api_classes: false
           entity_type: contacts_job
-          entity_field: uid
+          entity_field: publish_start
           plugin_id: field
         organisation:
           id: organisation
@@ -351,14 +298,14 @@ display:
           entity_type: contacts_job
           entity_field: organisation
           plugin_id: field
-        created:
-          id: created
+        uid:
+          id: uid
           table: contacts_job
-          field: created
+          field: uid
           relationship: none
           group_type: group
           admin_label: ''
-          label: Created
+          label: Poster
           exclude: false
           alter:
             alter_text: false
@@ -399,10 +346,204 @@ display:
           hide_empty: false
           empty_zero: false
           hide_alter_empty: true
+          click_sort_column: target_id
+          type: entity_reference_label
+          settings:
+            link: true
+          group_column: target_id
+          group_columns: {  }
+          group_rows: true
+          delta_limit: 0
+          delta_offset: 0
+          delta_reversed: false
+          delta_first_last: false
+          multi_type: separator
+          separator: ', '
+          field_api_classes: false
+          entity_type: contacts_job
+          entity_field: uid
+          plugin_id: field
+        job_hours:
+          id: job_hours
+          table: contacts_job__job_hours
+          field: job_hours
+          relationship: none
+          group_type: group
+          admin_label: ''
+          label: Hours
+          exclude: false
+          alter:
+            alter_text: false
+            text: ''
+            make_link: false
+            path: ''
+            absolute: false
+            external: false
+            replace_spaces: false
+            path_case: none
+            trim_whitespace: false
+            alt: ''
+            rel: ''
+            link_class: ''
+            prefix: ''
+            suffix: ''
+            target: ''
+            nl2br: false
+            max_length: 0
+            word_boundary: true
+            ellipsis: true
+            more_link: false
+            more_link_text: ''
+            more_link_path: ''
+            strip_tags: false
+            trim: false
+            preserve_tags: ''
+            html: false
+          element_type: ''
+          element_class: ''
+          element_label_type: ''
+          element_label_class: ''
+          element_label_colon: false
+          element_wrapper_type: ''
+          element_wrapper_class: ''
+          element_default_classes: true
+          empty: ''
+          hide_empty: false
+          empty_zero: false
+          hide_alter_empty: true
+          click_sort_column: value
+          type: list_default
+          settings: {  }
+          group_column: value
+          group_columns: {  }
+          group_rows: true
+          delta_limit: 0
+          delta_offset: 0
+          delta_reversed: false
+          delta_first_last: false
+          multi_type: separator
+          separator: ', '
+          field_api_classes: false
+          plugin_id: field
+        closing:
+          id: closing
+          table: contacts_job
+          field: closing
+          relationship: none
+          group_type: group
+          admin_label: ''
+          label: 'Closing date'
+          exclude: false
+          alter:
+            alter_text: false
+            text: ''
+            make_link: false
+            path: ''
+            absolute: false
+            external: false
+            replace_spaces: false
+            path_case: none
+            trim_whitespace: false
+            alt: ''
+            rel: ''
+            link_class: ''
+            prefix: ''
+            suffix: ''
+            target: ''
+            nl2br: false
+            max_length: 0
+            word_boundary: true
+            ellipsis: true
+            more_link: false
+            more_link_text: ''
+            more_link_path: ''
+            strip_tags: false
+            trim: false
+            preserve_tags: ''
+            html: false
+          element_type: ''
+          element_class: ''
+          element_label_type: ''
+          element_label_class: ''
+          element_label_colon: false
+          element_wrapper_type: ''
+          element_wrapper_class: ''
+          element_default_classes: true
+          empty: ''
+          hide_empty: false
+          empty_zero: false
+          hide_alter_empty: true
           click_sort_column: value
           type: timestamp
           settings:
-            date_format: medium
+            date_format: short
+            custom_date_format: ''
+            timezone: ''
+          group_column: value
+          group_columns: {  }
+          group_rows: true
+          delta_limit: 0
+          delta_offset: 0
+          delta_reversed: false
+          delta_first_last: false
+          multi_type: separator
+          separator: ', '
+          field_api_classes: false
+          entity_type: contacts_job
+          entity_field: closing
+          plugin_id: field
+        created:
+          id: created
+          table: contacts_job
+          field: created
+          relationship: none
+          group_type: group
+          admin_label: ''
+          label: Posted
+          exclude: false
+          alter:
+            alter_text: false
+            text: ''
+            make_link: false
+            path: ''
+            absolute: false
+            external: false
+            replace_spaces: false
+            path_case: none
+            trim_whitespace: false
+            alt: ''
+            rel: ''
+            link_class: ''
+            prefix: ''
+            suffix: ''
+            target: ''
+            nl2br: false
+            max_length: 0
+            word_boundary: true
+            ellipsis: true
+            more_link: false
+            more_link_text: ''
+            more_link_path: ''
+            strip_tags: false
+            trim: false
+            preserve_tags: ''
+            html: false
+          element_type: ''
+          element_class: ''
+          element_label_type: ''
+          element_label_class: ''
+          element_label_colon: false
+          element_wrapper_type: ''
+          element_wrapper_class: ''
+          element_default_classes: true
+          empty: ''
+          hide_empty: false
+          empty_zero: false
+          hide_alter_empty: true
+          click_sort_column: value
+          type: timestamp
+          settings:
+            date_format: short_date_only
             custom_date_format: ''
             timezone: ''
           group_column: value
@@ -418,14 +559,14 @@ display:
           entity_type: contacts_job
           entity_field: created
           plugin_id: field
-        changed:
-          id: changed
+        id:
+          id: id
           table: contacts_job
-          field: changed
+          field: id
           relationship: none
           group_type: group
           admin_label: ''
-          label: Changed
+          label: ID
           exclude: false
           alter:
             alter_text: false
@@ -458,7 +599,7 @@ display:
           element_class: ''
           element_label_type: ''
           element_label_class: ''
-          element_label_colon: true
+          element_label_colon: false
           element_wrapper_type: ''
           element_wrapper_class: ''
           element_default_classes: true
@@ -467,11 +608,10 @@ display:
           empty_zero: false
           hide_alter_empty: true
           click_sort_column: value
-          type: timestamp
+          type: number_integer
           settings:
-            date_format: medium
-            custom_date_format: ''
-            timezone: ''
+            thousand_separator: ''
+            prefix_suffix: true
           group_column: value
           group_columns: {  }
           group_rows: true
@@ -483,141 +623,7 @@ display:
           separator: ', '
           field_api_classes: false
           entity_type: contacts_job
-          entity_field: changed
-          plugin_id: field
-        publish_start:
-          id: publish_start
-          table: contacts_job
-          field: publish_start
-          relationship: none
-          group_type: group
-          admin_label: ''
-          label: 'Published From'
-          exclude: false
-          alter:
-            alter_text: false
-            text: ''
-            make_link: false
-            path: ''
-            absolute: false
-            external: false
-            replace_spaces: false
-            path_case: none
-            trim_whitespace: false
-            alt: ''
-            rel: ''
-            link_class: ''
-            prefix: ''
-            suffix: ''
-            target: ''
-            nl2br: false
-            max_length: 0
-            word_boundary: true
-            ellipsis: true
-            more_link: false
-            more_link_text: ''
-            more_link_path: ''
-            strip_tags: false
-            trim: false
-            preserve_tags: ''
-            html: false
-          element_type: ''
-          element_class: ''
-          element_label_type: ''
-          element_label_class: ''
-          element_label_colon: true
-          element_wrapper_type: ''
-          element_wrapper_class: ''
-          element_default_classes: true
-          empty: ''
-          hide_empty: false
-          empty_zero: false
-          hide_alter_empty: true
-          click_sort_column: value
-          type: timestamp
-          settings:
-            date_format: medium
-            custom_date_format: ''
-            timezone: ''
-          group_column: value
-          group_columns: {  }
-          group_rows: true
-          delta_limit: 0
-          delta_offset: 0
-          delta_reversed: false
-          delta_first_last: false
-          multi_type: separator
-          separator: ', '
-          field_api_classes: false
-          entity_type: contacts_job
-          entity_field: publish_start
-          plugin_id: field
-        publish_end:
-          id: publish_end
-          table: contacts_job
-          field: publish_end
-          relationship: none
-          group_type: group
-          admin_label: ''
-          label: 'Published Until'
-          exclude: false
-          alter:
-            alter_text: false
-            text: ''
-            make_link: false
-            path: ''
-            absolute: false
-            external: false
-            replace_spaces: false
-            path_case: none
-            trim_whitespace: false
-            alt: ''
-            rel: ''
-            link_class: ''
-            prefix: ''
-            suffix: ''
-            target: ''
-            nl2br: false
-            max_length: 0
-            word_boundary: true
-            ellipsis: true
-            more_link: false
-            more_link_text: ''
-            more_link_path: ''
-            strip_tags: false
-            trim: false
-            preserve_tags: ''
-            html: false
-          element_type: ''
-          element_class: ''
-          element_label_type: ''
-          element_label_class: ''
-          element_label_colon: true
-          element_wrapper_type: ''
-          element_wrapper_class: ''
-          element_default_classes: true
-          empty: ''
-          hide_empty: false
-          empty_zero: false
-          hide_alter_empty: true
-          click_sort_column: value
-          type: timestamp
-          settings:
-            date_format: medium
-            custom_date_format: ''
-            timezone: ''
-          group_column: value
-          group_columns: {  }
-          group_rows: true
-          delta_limit: 0
-          delta_offset: 0
-          delta_reversed: false
-          delta_first_last: false
-          multi_type: separator
-          separator: ', '
-          field_api_classes: false
-          entity_type: contacts_job
-          entity_field: publish_end
+          entity_field: id
           plugin_id: field
         operations:
           id: operations
@@ -707,6 +713,8 @@ display:
               naacj: '0'
               social: '0'
             placeholder: ''
+            operator_limit_selection: false
+            operator_list: {  }
           is_grouped: false
           group_info:
             label: ''
@@ -721,6 +729,105 @@ display:
             group_items: {  }
           entity_type: contacts_job
           entity_field: title
+          plugin_id: string
+        crm_name:
+          id: crm_name
+          table: profile__crm_name
+          field: crm_name
+          relationship: profile_crm_indiv_target_id
+          group_type: group
+          admin_label: ''
+          operator: contains
+          value: ''
+          group: 1
+          exposed: true
+          expose:
+            operator_id: crm_name_op
+            label: 'Posted by'
+            description: 'The person who submitted the ad'
+            use_operator: false
+            operator: crm_name_op
+            identifier: crm_name
+            required: false
+            remember: false
+            multiple: false
+            remember_roles:
+              authenticated: authenticated
+              anonymous: '0'
+              administrator: '0'
+              crm_indiv: '0'
+              public_profile: '0'
+              staff: '0'
+              staff_admin: '0'
+              exhibitor: '0'
+              crm_org: '0'
+              church: '0'
+              generic_organisation: '0'
+              orphan_ticket: '0'
+            operator_limit_selection: false
+            operator_list: {  }
+          is_grouped: false
+          group_info:
+            label: ''
+            description: ''
+            identifier: ''
+            optional: true
+            widget: select
+            multiple: false
+            remember: false
+            default_group: All
+            default_group_multiple: {  }
+            group_items: {  }
+          plugin_id: name_fulltext
+        crm_org_name_value:
+          id: crm_org_name_value
+          table: profile__crm_org_name
+          field: crm_org_name_value
+          relationship: profile_crm_org_target_id
+          group_type: group
+          admin_label: ''
+          operator: contains
+          value: ''
+          group: 1
+          exposed: true
+          expose:
+            operator_id: crm_org_name_value_op
+            label: Organisation
+            description: ''
+            use_operator: false
+            operator: crm_org_name_value_op
+            identifier: org_name
+            required: false
+            remember: false
+            multiple: false
+            remember_roles:
+              authenticated: authenticated
+              anonymous: '0'
+              administrator: '0'
+              crm_indiv: '0'
+              public_profile: '0'
+              staff: '0'
+              staff_admin: '0'
+              exhibitor: '0'
+              crm_org: '0'
+              church: '0'
+              generic_organisation: '0'
+              orphan_ticket: '0'
+            placeholder: ''
+            operator_limit_selection: false
+            operator_list: {  }
+          is_grouped: false
+          group_info:
+            label: ''
+            description: ''
+            identifier: ''
+            optional: true
+            widget: select
+            multiple: false
+            remember: false
+            default_group: All
+            default_group_multiple: {  }
+            group_items: {  }
           plugin_id: string
         type:
           id: type
@@ -758,6 +865,8 @@ display:
               naacj: '0'
               social: '0'
             reduce: false
+            operator_limit_selection: false
+            operator_list: {  }
           is_grouped: false
           group_info:
             label: ''
@@ -773,62 +882,6 @@ display:
           entity_type: contacts_job
           entity_field: type
           plugin_id: bundle
-        organisation:
-          id: organisation
-          table: contacts_job
-          field: organisation
-          relationship: none
-          group_type: group
-          admin_label: ''
-          operator: '='
-          value:
-            min: ''
-            max: ''
-            value: ''
-          group: 1
-          exposed: true
-          expose:
-            operator_id: organisation_op
-            label: Organisation
-            description: ''
-            use_operator: true
-            operator: organisation_op
-            identifier: organisation
-            required: false
-            remember: false
-            multiple: false
-            remember_roles:
-              authenticated: authenticated
-              anonymous: '0'
-              crm_indiv: '0'
-              staff: '0'
-              administrator: '0'
-              staff_admin: '0'
-              crm_org: '0'
-              private_directory: '0'
-              partnership_finder: '0'
-              consultants_directory: '0'
-              member: '0'
-              naacj: '0'
-              social: '0'
-            placeholder: ''
-            min_placeholder: ''
-            max_placeholder: ''
-          is_grouped: false
-          group_info:
-            label: ''
-            description: ''
-            identifier: ''
-            optional: true
-            widget: select
-            multiple: false
-            remember: false
-            default_group: All
-            default_group_multiple: {  }
-            group_items: {  }
-          entity_type: contacts_job
-          entity_field: organisation
-          plugin_id: numeric
       sorts:
         changed:
           id: changed
@@ -848,7 +901,51 @@ display:
       header: {  }
       footer: {  }
       empty: {  }
-      relationships: {  }
+      relationships:
+        uid:
+          id: uid
+          table: contacts_job
+          field: uid
+          relationship: none
+          group_type: group
+          admin_label: 'Posted by'
+          required: false
+          entity_type: contacts_job
+          entity_field: uid
+          plugin_id: standard
+        profile_crm_indiv_target_id:
+          id: profile_crm_indiv_target_id
+          table: user__profile_crm_indiv
+          field: profile_crm_indiv_target_id
+          relationship: uid
+          group_type: group
+          admin_label: 'Individual profile'
+          required: false
+          entity_type: user
+          entity_field: profile_crm_indiv
+          plugin_id: standard
+        organisation:
+          id: organisation
+          table: contacts_job
+          field: organisation
+          relationship: none
+          group_type: group
+          admin_label: Organisation
+          required: false
+          entity_type: contacts_job
+          entity_field: organisation
+          plugin_id: standard
+        profile_crm_org_target_id:
+          id: profile_crm_org_target_id
+          table: user__profile_crm_org
+          field: profile_crm_org_target_id
+          relationship: organisation
+          group_type: group
+          admin_label: 'Organisation profile'
+          required: false
+          entity_type: user
+          entity_field: profile_crm_org
+          plugin_id: standard
       arguments: {  }
       display_extenders: {  }
       filter_groups:
@@ -858,8 +955,59 @@ display:
     cache_metadata:
       max-age: -1
       contexts:
-      - 'languages:language_content'
-      - 'languages:language_interface'
-      - url
-      - url.query_args
-      tags: {  }
+        - 'languages:language_content'
+        - 'languages:language_interface'
+        - url
+        - url.query_args
+        - user.permissions
+      tags:
+        - 'config:field.storage.contacts_job.job_hours'
+  embed:
+    display_plugin: embed
+    id: embed
+    display_title: Embed
+    position: 1
+    display_options:
+      display_extenders: {  }
+    cache_metadata:
+      max-age: -1
+      contexts:
+        - 'languages:language_content'
+        - 'languages:language_interface'
+        - url
+        - url.query_args
+        - user.permissions
+      tags:
+        - 'config:field.storage.contacts_job.job_hours'
+  page_1:
+    display_plugin: page
+    id: page_1
+    display_title: Page
+    position: 2
+    display_options:
+      display_extenders: {  }
+      path: admin/job-board/jobs
+      menu:
+        type: 'default tab'
+        title: 'Job Board'
+        description: ''
+        expanded: false
+        parent: system.admin
+        weight: 0
+        context: '0'
+        menu_name: admin
+      tab_options:
+        type: normal
+        title: 'Job Board'
+        description: 'Admin view of Jobs'
+        weight: 0
+    cache_metadata:
+      max-age: -1
+      contexts:
+        - 'languages:language_content'
+        - 'languages:language_interface'
+        - url
+        - url.query_args
+        - user.permissions
+      tags:
+        - 'config:field.storage.contacts_job.job_hours'

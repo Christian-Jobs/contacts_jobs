@@ -25,6 +25,9 @@ class JobHtmlRouteProvider extends AdminHtmlRouteProvider {
     if ($post_route = $this->getPostRoute($entity_type)) {
       $collection->add("entity.{$entity_type_id}.post_form", $post_route);
     }
+    if ($post_employer_route = $this->getPostEmployerRoute($entity_type)) {
+      $collection->add("entity.{$entity_type_id}.post_employer_form", $post_employer_route);
+    }
 
     if ($post_route = $this->getPostExistingRoute($entity_type)) {
       $collection->add("entity.{$entity_type_id}.post_existing_form", $post_route);
@@ -77,6 +80,43 @@ class JobHtmlRouteProvider extends AdminHtmlRouteProvider {
         ->setDefaults([
           '_entity_form' => "{$entity_type_id}.{$operation}",
           '_title' => 'Post a job',
+          'contacts_job_type' => 'job',
+          'workflow' => 'post',
+        ])
+        ->setRequirement('_permission', 'post new jobs');
+      $parameters[$bundle_entity_type_id] = ['type' => 'entity:' . $bundle_entity_type_id];
+
+      $route
+        ->setOption('parameters', $parameters);
+
+      return $route;
+    }
+  }
+
+  /**
+   * Returns a route for the Post job form.
+   *
+   * @param \Drupal\Core\Entity\EntityTypeInterface $entity_type
+   *   The entity type.
+   *
+   * @return \Symfony\Component\Routing\Route|null
+   *   The generated route, if available.
+   */
+  protected function getPostEmployerRoute(EntityTypeInterface $entity_type) {
+    if ($entity_type->hasLinkTemplate('post-employer-form')) {
+      $entity_type_id = $entity_type->id();
+      $parameters = [
+        $entity_type_id => ['type' => 'entity:' . $entity_type_id],
+      ];
+
+      $route = new Route($entity_type->getLinkTemplate('post-employer-form'));
+      // Content entities with bundles are added via a dedicated controller.
+      $bundle_entity_type_id = $entity_type->getBundleEntityType();
+      // Use the post form handler, if available, otherwise default.
+      $route
+        ->setDefaults([
+          '_entity_form' => "profile.post_employer",
+          '_title' => 'Edit employer',
           'contacts_job_type' => 'job',
           'workflow' => 'post',
         ])

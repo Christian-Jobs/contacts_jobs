@@ -7,5 +7,6 @@ core: 8.x
 dependencies:
   - drupal:system (>=8.5.0)
   - drupal:views
+  - drupal:taxonomy
   - facets:facets
   - search_api:search_api

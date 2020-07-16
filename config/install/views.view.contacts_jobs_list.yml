@@ -4,6 +4,7 @@ status: true
 dependencies:
   config:
     - search_api.index.contacts_job_index
+    - user.role.authenticated
   module:
     - search_api
     - user
@@ -14,7 +15,6 @@ description: ''
 tag: ''
 base_table: search_api_index_contacts_job_index
 base_field: search_api_id
-core: 8.x
 display:
   default:
     display_plugin: default
@@ -23,9 +23,10 @@ display:
     position: 0
     display_options:
       access:
-        type: perm
+        type: role
         options:
-          perm: 'access content'
+          role:
+            authenticated: authenticated
       cache:
         type: tag
         options: {  }
@@ -37,11 +38,11 @@ display:
       exposed_form:
         type: basic
         options:
-          submit_button: Apply
+          submit_button: Search
           reset_button: true
           reset_button_label: Reset
           exposed_sorts_label: 'Sort by'
-          expose_sort_order: false
+          expose_sort_order: true
           sort_asc_label: Asc
           sort_desc_label: Desc
       pager:
@@ -82,7 +83,6 @@ display:
           view_modes:
             'entity:contacts_job':
               job: listing
-              mentoring_job: listing
       fields:
         changed:
           table: search_api_index_contacts_job_index
@@ -189,6 +189,8 @@ display:
             placeholder: ''
             min_placeholder: ''
             max_placeholder: ''
+            operator_limit_selection: false
+            operator_list: {  }
           is_grouped: false
           group_info:
             label: ''
@@ -232,6 +234,8 @@ display:
             placeholder: ''
             min_placeholder: ''
             max_placeholder: ''
+            operator_limit_selection: false
+            operator_list: {  }
           is_grouped: false
           group_info:
             label: ''
@@ -275,6 +279,8 @@ display:
             placeholder: ''
             min_placeholder: ''
             max_placeholder: ''
+            operator_limit_selection: false
+            operator_list: {  }
           is_grouped: false
           group_info:
             label: ''
@@ -318,6 +324,8 @@ display:
             placeholder: ''
             min_placeholder: ''
             max_placeholder: ''
+            operator_limit_selection: false
+            operator_list: {  }
           is_grouped: false
           group_info:
             label: ''
@@ -358,6 +366,8 @@ display:
               crm_indiv: '0'
               crm_org: '0'
             placeholder: ''
+            operator_limit_selection: false
+            operator_list: {  }
           is_grouped: false
           group_info:
             label: ''
@@ -375,17 +385,17 @@ display:
           fields: {  }
           plugin_id: search_api_fulltext
       sorts:
-        created:
-          id: created
+        publish_start:
+          id: publish_start
           table: search_api_index_contacts_job_index
-          field: created
+          field: publish_start
           relationship: none
           group_type: group
           admin_label: ''
           order: DESC
           exposed: true
           expose:
-            label: 'Date posted'
+            label: Posted
           plugin_id: search_api
         closing:
           id: closing
@@ -395,11 +405,11 @@ display:
           group_type: group
           admin_label: ''
           order: ASC
-          exposed: true
+          exposed: false
           expose:
-            label: 'Closing date'
+            label: 'Closing Date'
           plugin_id: search_api
-      title: Jobs
+      title: 'Find a Job'
       header: {  }
       footer: {  }
       empty:
@@ -414,10 +424,45 @@ display:
           tokenize: false
           content:
             value: 'There are no jobs matching your request.'
-            format: basic_html
+            format: wysiwyg
           plugin_id: text
       relationships: {  }
-      arguments: {  }
+      arguments:
+        uid:
+          id: uid
+          table: search_api_index_contacts_job_index
+          field: uid
+          relationship: none
+          group_type: group
+          admin_label: ''
+          default_action: default
+          exception:
+            value: all
+            title_enable: false
+            title: All
+          title_enable: false
+          title: ''
+          default_argument_type: current_user
+          default_argument_options: {  }
+          default_argument_skip_url: false
+          summary_options: {  }
+          summary:
+            sort_order: asc
+            number_of_records: 0
+            format: default_summary
+          specify_validation: true
+          validate:
+            type: 'entity:user'
+            fail: 'not found'
+          validate_options:
+            operation: view
+            multiple: 0
+            access: false
+            restrict_roles: false
+            roles: {  }
+          break_phrase: false
+          not: false
+          plugin_id: search_api
       display_extenders: {  }
       filter_groups:
         operator: AND
@@ -434,22 +479,32 @@ display:
         - url
         - url.query_args
         - 'url.query_args:sort_by'
-        - user.permissions
+        - 'url.query_args:sort_order'
+        - user
+        - user.roles
       tags: {  }
-  block_1:
-    display_plugin: block
-    id: block_1
-    display_title: 'Block (Job listing page)'
+  listings:
+    display_plugin: page
+    id: listings
+    display_title: 'Job Listings'
     position: 2
     display_options:
       display_extenders: {  }
-      block_description: 'Job board'
       exposed_block: true
       cache:
         type: none
       defaults:
         cache: false
+        arguments: false
+        sorts: true
+        access: false
       display_description: ''
+      path: find-a-job
+      arguments: {  }
+      access:
+        type: perm
+        options:
+          perm: 'view published job entities'
     cache_metadata:
       max-age: -1
       contexts:
@@ -458,64 +513,18 @@ display:
         - url
         - url.query_args
         - 'url.query_args:sort_by'
+        - 'url.query_args:sort_order'
         - user.permissions
       tags: {  }
-  homepage_block:
-    display_plugin: block
-    id: homepage_block
-    display_title: 'Block (Homepage)'
+  my_active:
+    display_plugin: page
+    id: my_active
+    display_title: 'My active'
     position: 2
     display_options:
       display_extenders: {  }
-      block_description: 'Job board (Homepage)'
-      exposed_block: true
-      cache:
-        type: none
-      defaults:
-        cache: false
-        pager: false
-        sorts: false
-        style: false
-        row: false
-        filters: false
-        filter_groups: false
       display_description: ''
-      pager:
-        type: some
-        options:
-          items_per_page: 3
-          offset: 0
-      sorts:
-        closing:
-          id: closing
-          table: search_api_index_contacts_job_index
-          field: closing
-          relationship: none
-          group_type: group
-          admin_label: ''
-          order: ASC
-          exposed: false
-          expose:
-            label: 'Closing date'
-          plugin_id: search_api
-      style:
-        type: grid
-        options:
-          uses_fields: false
-          columns: 1
-          automatic_width: false
-          alignment: horizontal
-          col_class_default: false
-          col_class_custom: col
-          row_class_default: false
-          row_class_custom: row
-      row:
-        type: search_api
-        options:
-          view_modes:
-            'entity:contacts_job':
-              job: homepage
-              mentoring_job: homepage
+      path: find-a-job/my-active
       filters:
         publish_start:
           id: publish_start
@@ -547,6 +556,8 @@ display:
             placeholder: ''
             min_placeholder: ''
             max_placeholder: ''
+            operator_limit_selection: false
+            operator_list: {  }
           is_grouped: false
           group_info:
             label: ''
@@ -590,6 +601,8 @@ display:
             placeholder: ''
             min_placeholder: ''
             max_placeholder: ''
+            operator_limit_selection: false
+            operator_list: {  }
           is_grouped: false
           group_info:
             label: ''
@@ -633,6 +646,8 @@ display:
             placeholder: ''
             min_placeholder: ''
             max_placeholder: ''
+            operator_limit_selection: false
+            operator_list: {  }
           is_grouped: false
           group_info:
             label: ''
@@ -646,8 +661,8 @@ display:
             default_group_multiple: {  }
             group_items: {  }
           plugin_id: search_api_date
-        closing_1:
-          id: closing_1
+        closing:
+          id: closing
           table: search_api_index_contacts_job_index
           field: closing
           relationship: none
@@ -657,7 +672,92 @@ display:
           value:
             min: ''
             max: ''
-            value: '+14 days'
+            value: now
+            type: offset
+          group: 4
+          exposed: false
+          expose:
+            operator_id: ''
+            label: ''
+            description: ''
+            use_operator: false
+            operator: ''
+            identifier: ''
+            required: false
+            remember: false
+            multiple: false
+            remember_roles:
+              authenticated: authenticated
+            placeholder: ''
+            min_placeholder: ''
+            max_placeholder: ''
+            operator_limit_selection: false
+            operator_list: {  }
+          is_grouped: false
+          group_info:
+            label: ''
+            description: ''
+            identifier: ''
+            optional: true
+            widget: select
+            multiple: false
+            remember: false
+            default_group: All
+            default_group_multiple: {  }
+            group_items: {  }
+          plugin_id: search_api_date
+      defaults:
+        filters: false
+        filter_groups: false
+        title: false
+      filter_groups:
+        operator: AND
+        groups:
+          1: AND
+          2: OR
+          3: OR
+          4: AND
+      title: 'My active jobs'
+    cache_metadata:
+      max-age: -1
+      contexts:
+        - 'languages:language_content'
+        - 'languages:language_interface'
+        - url
+        - url.query_args
+        - 'url.query_args:sort_by'
+        - 'url.query_args:sort_order'
+        - user
+        - user.roles
+      tags: {  }
+  my_expired:
+    display_plugin: page
+    id: my_expired
+    display_title: 'My expired'
+    position: 3
+    display_options:
+      display_extenders: {  }
+      path: find-a-job/my-expired
+      title: 'My expired jobs'
+      defaults:
+        title: false
+        filters: false
+        filter_groups: false
+        sorts: false
+      display_description: ''
+      filters:
+        publish_end:
+          id: publish_end
+          table: search_api_index_contacts_job_index
+          field: publish_end
+          relationship: none
+          group_type: group
+          admin_label: ''
+          operator: '<'
+          value:
+            min: ''
+            max: ''
+            value: now
             type: offset
           group: 1
           exposed: false
@@ -676,6 +776,53 @@ display:
             placeholder: ''
             min_placeholder: ''
             max_placeholder: ''
+            operator_limit_selection: false
+            operator_list: {  }
+          is_grouped: false
+          group_info:
+            label: ''
+            description: ''
+            identifier: ''
+            optional: true
+            widget: select
+            multiple: false
+            remember: false
+            default_group: All
+            default_group_multiple: {  }
+            group_items: {  }
+          plugin_id: search_api_date
+        closing:
+          id: closing
+          table: search_api_index_contacts_job_index
+          field: closing
+          relationship: none
+          group_type: group
+          admin_label: ''
+          operator: '<'
+          value:
+            min: ''
+            max: ''
+            value: now
+            type: offset
+          group: 1
+          exposed: false
+          expose:
+            operator_id: ''
+            label: ''
+            description: ''
+            use_operator: false
+            operator: ''
+            identifier: ''
+            required: false
+            remember: false
+            multiple: false
+            remember_roles:
+              authenticated: authenticated
+            placeholder: ''
+            min_placeholder: ''
+            max_placeholder: ''
+            operator_limit_selection: false
+            operator_list: {  }
           is_grouped: false
           group_info:
             label: ''
@@ -692,14 +839,158 @@ display:
       filter_groups:
         operator: AND
         groups:
-          1: AND
-          2: OR
-          3: OR
-          4: AND
+          1: OR
+      sorts:
+        publish_end:
+          id: publish_end
+          table: search_api_index_contacts_job_index
+          field: publish_end
+          relationship: none
+          group_type: group
+          admin_label: ''
+          order: DESC
+          exposed: true
+          expose:
+            label: Expired
+          plugin_id: search_api
     cache_metadata:
       max-age: -1
       contexts:
         - 'languages:language_content'
         - 'languages:language_interface'
-        - user.permissions
+        - url
+        - url.query_args
+        - 'url.query_args:sort_by'
+        - 'url.query_args:sort_order'
+        - user
+        - user.roles
+      tags: {  }
+  my_pending:
+    display_plugin: page
+    id: my_pending
+    display_title: 'My pending'
+    position: 3
+    display_options:
+      display_extenders: {  }
+      path: find-a-job/my-pending
+      title: 'My pending jobs'
+      defaults:
+        title: false
+        filters: false
+        filter_groups: false
+        sorts: false
+      display_description: ''
+      filters:
+        publish_start:
+          id: publish_start
+          table: search_api_index_contacts_job_index
+          field: publish_start
+          relationship: none
+          group_type: group
+          admin_label: ''
+          operator: empty
+          value:
+            min: ''
+            max: ''
+            value: ''
+            type: date
+          group: 1
+          exposed: false
+          expose:
+            operator_id: ''
+            label: ''
+            description: ''
+            use_operator: false
+            operator: ''
+            identifier: ''
+            required: false
+            remember: false
+            multiple: false
+            remember_roles:
+              authenticated: authenticated
+            operator_limit_selection: false
+            operator_list: {  }
+          is_grouped: false
+          group_info:
+            label: ''
+            description: ''
+            identifier: ''
+            optional: true
+            widget: select
+            multiple: false
+            remember: false
+            default_group: All
+            default_group_multiple: {  }
+            group_items: {  }
+          plugin_id: search_api_date
+        publish_start_1:
+          id: publish_start_1
+          table: search_api_index_contacts_job_index
+          field: publish_start
+          relationship: none
+          group_type: group
+          admin_label: ''
+          operator: '>'
+          value:
+            min: ''
+            max: ''
+            value: now
+            type: offset
+          group: 1
+          exposed: false
+          expose:
+            operator_id: ''
+            label: ''
+            description: ''
+            use_operator: false
+            operator: ''
+            identifier: ''
+            required: false
+            remember: false
+            multiple: false
+            remember_roles:
+              authenticated: authenticated
+            operator_limit_selection: false
+            operator_list: {  }
+          is_grouped: false
+          group_info:
+            label: ''
+            description: ''
+            identifier: ''
+            optional: true
+            widget: select
+            multiple: false
+            remember: false
+            default_group: All
+            default_group_multiple: {  }
+            group_items: {  }
+          plugin_id: search_api_date
+      filter_groups:
+        operator: AND
+        groups:
+          1: OR
+      sorts:
+        created:
+          id: created
+          table: search_api_index_contacts_job_index
+          field: created
+          relationship: none
+          group_type: group
+          admin_label: ''
+          order: DESC
+          exposed: true
+          expose:
+            label: Created
+          plugin_id: search_api
+    cache_metadata:
+      max-age: -1
+      contexts:
+        - 'languages:language_content'
+        - 'languages:language_interface'
+        - url
+        - url.query_args
+        - 'url.query_args:sort_by'
+        - 'url.query_args:sort_order'
+        - user
+        - user.roles
       tags: {  }

@@ -1,0 +1,14 @@
+uuid: 2028f8d9-d360-4a6c-9bc4-dabde6cc8008
+langcode: en
+status: true
+dependencies: {  }
+third_party_settings: {  }
+label: 'Job Posting'
+id: contacts_job
+workflow: order_default
+refresh_mode: customer
+refresh_frequency: 300
+sendReceipt: true
+receiptBcc: ''
+traits: {  }
+locked: false

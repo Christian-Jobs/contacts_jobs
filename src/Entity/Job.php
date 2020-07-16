@@ -55,6 +55,7 @@ use Drupal\user\UserInterface;
  *     "delete-form" = "/admin/content/jobboard/{contacts_job}/delete",
  *     "canonical" = "/job/{contacts_job}",
  *     "post-form" = "/job/post/{contacts_job_type}",
+ *     "post-employer-form" = "/job/{contacts_job}/post/employer",
  *     "post-existing-form" = "/job/{contacts_job}/post",
  *     "update-form" = "/job/{contacts_job}/edit",
  *     "repost-form" = "/job/{contacts_job}/repost",

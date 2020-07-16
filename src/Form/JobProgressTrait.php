@@ -129,7 +129,7 @@ trait JobProgressTrait {
 
     switch ($this->getActiveStep()) {
       case 'job':
-        $form_state->setRedirect('nw_jobs.contacts_job.employer', [
+        $form_state->setRedirect('entity.contacts_job.post_employer_form', [
           'contacts_job' => $this->job ? $this->job->id() : $this->getEntity()->id(),
           'workflow' => $this->workflow,
         ]);

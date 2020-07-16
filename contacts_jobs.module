@@ -6,6 +6,7 @@
  */
 
 use Drupal\contacts_jobs\Entity\JobType;
+use Drupal\contacts_jobs\Form\EmployerForm;
 use Drupal\Core\Entity\Display\EntityViewDisplayInterface;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Routing\RouteMatchInterface;
@@ -25,6 +26,14 @@ function contacts_jobs_help($route_name, RouteMatchInterface $route_match) {
 
     default:
   }
+}
+
+/**
+ * Implements hook_entity_type_build().
+ */
+function contacts_jobs_entity_type_build(array &$entity_types) {
+  /** @var \Drupal\Core\Entity\EntityTypeInterface[] $entity_types */
+  $entity_types['profile']->setFormClass('post_employer', EmployerForm::class);
 }
 
 /**
