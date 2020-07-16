@@ -8,6 +8,8 @@ use Drupal\Core\Field\BaseFieldDefinition;
 use Drupal\Core\Entity\ContentEntityBase;
 use Drupal\Core\Entity\EntityChangedTrait;
 use Drupal\Core\Entity\EntityTypeInterface;
+use Drupal\Core\Field\FieldStorageDefinitionInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\user\UserInterface;
 
 /**
@@ -292,7 +294,7 @@ class Job extends ContentEntityBase implements JobInterface {
     $fields = parent::baseFieldDefinitions($entity_type);
 
     $fields['title'] = BaseFieldDefinition::create('string')
-      ->setLabel(t('Job Title'))
+      ->setLabel(new TranslatableMarkup('Title'))
       ->setSettings([
         'max_length' => 255,
         'text_processing' => 0,
@@ -311,8 +313,8 @@ class Job extends ContentEntityBase implements JobInterface {
       ->setRequired(TRUE);
 
     $fields['uid'] = BaseFieldDefinition::create('entity_reference')
-      ->setLabel(t('Posted by'))
-      ->setDescription(t('The username of the content author.'))
+      ->setLabel(new TranslatableMarkup('Posted by'))
+      ->setDescription(new TranslatableMarkup('The username of the content author.'))
       ->setSetting('target_type', 'user')
       ->setDisplayOptions('view', [
         'label' => 'hidden',
@@ -331,17 +333,36 @@ class Job extends ContentEntityBase implements JobInterface {
       ->setDisplayConfigurable('form', TRUE)
       ->setDisplayConfigurable('view', TRUE);
 
+    // Salary
+    $fields['job_salary'] = BaseFieldDefinition::create('contacts_jobs_salary')
+      ->setLabel(new TranslatableMarkup('Salary'))
+      ->setDisplayOptions('view', [
+        'label' => 'inline',
+        'type' => 'contacts_jobs_salary_default',
+      ])
+      ->setDisplayOptions('form', [
+        'type' => 'contacts_jobs_salary_default',
+        'settings' => [
+          'label' => [
+            'from' => new TranslatableMarkup('Between'),
+            'to' => new TranslatableMarkup('and'),
+          ]
+        ]
+      ])
+      ->setDisplayConfigurable('view', TRUE)
+      ->setDisplayConfigurable('form', TRUE);
+
     $fields['created'] = BaseFieldDefinition::create('created')
-      ->setLabel(t('Created'))
-      ->setDescription(t('The time that the job was created.'));
+      ->setLabel(new TranslatableMarkup('Created'))
+      ->setDescription(new TranslatableMarkup('The time that the job was created.'));
 
     $fields['changed'] = BaseFieldDefinition::create('changed')
-      ->setLabel(t('Changed'))
-      ->setDescription(t('The time that the job was last edited.'));
+      ->setLabel(new TranslatableMarkup('Changed'))
+      ->setDescription(new TranslatableMarkup('The time that the job was last edited.'));
 
     $fields['closing'] = BaseFieldDefinition::create('timestamp')
-      ->setLabel(t('Closing Date'))
-      ->setDescription(t('Please use the calendar to select the closing date for your position. Vacancies appear on the website for up to 3 months. After this time you will need to re-post the Job.'))
+      ->setLabel(new TranslatableMarkup('Deadline'))
+      ->setDescription(new TranslatableMarkup('The last date on which applications will be submitted. If this is before the end of the adverts duration, the job will not be visible after this date.'))
       ->setDisplayOptions('view', [
         'label' => 'hidden',
         'type' => 'timestamp',
@@ -356,8 +377,8 @@ class Job extends ContentEntityBase implements JobInterface {
       ->setRequired(TRUE);
 
     $fields['publish_start'] = BaseFieldDefinition::create('timestamp')
-      ->setLabel(t('Publish Start'))
-      ->setDescription(t('The time that the job starts publishing.'))
+      ->setLabel(new TranslatableMarkup('Publish Date'))
+      ->setDescription(new TranslatableMarkup('The first date on which this job will be published.'))
       ->setDisplayOptions('view', [
         'label' => 'hidden',
         'type' => 'timestamp',
@@ -371,8 +392,8 @@ class Job extends ContentEntityBase implements JobInterface {
       ->setDisplayConfigurable('view', TRUE);
 
     $fields['publish_end'] = BaseFieldDefinition::create('timestamp')
-      ->setLabel(t('Publish End'))
-      ->setDescription(t('The time that the job ends publishing.'))
+      ->setLabel(new TranslatableMarkup('Publish End'))
+      ->setDescription(new TranslatableMarkup('The time that the job ends publishing.'))
       ->setDisplayOptions('view', [
         'label' => 'hidden',
         'type' => 'timestamp',
@@ -386,8 +407,8 @@ class Job extends ContentEntityBase implements JobInterface {
       ->setDisplayConfigurable('view', TRUE);
 
     $fields['promoted_start'] = BaseFieldDefinition::create('timestamp')
-      ->setLabel(t('Promoted Start'))
-      ->setDescription(t('The time that the job starts promoting.'))
+      ->setLabel(new TranslatableMarkup('Promoted Start'))
+      ->setDescription(new TranslatableMarkup('The time that the job starts promoting.'))
       ->setDisplayOptions('view', [
         'label' => 'hidden',
         'type' => 'timestamp',
@@ -402,8 +423,8 @@ class Job extends ContentEntityBase implements JobInterface {
       ->setRequired(TRUE);
 
     $fields['promoted_end'] = BaseFieldDefinition::create('timestamp')
-      ->setLabel(t('Promoted End'))
-      ->setDescription(t('The time that the job ends promoting.'))
+      ->setLabel(new TranslatableMarkup('Promoted End'))
+      ->setDescription(new TranslatableMarkup('The time that the job ends promoting.'))
       ->setDisplayOptions('view', [
         'label' => 'hidden',
         'type' => 'timestamp',
@@ -418,7 +439,7 @@ class Job extends ContentEntityBase implements JobInterface {
       ->setRequired(TRUE);
 
     $fields['organisation'] = BaseFieldDefinition::create('entity_reference')
-      ->setLabel(t('Organisation'))
+      ->setLabel(new TranslatableMarkup('Organisation'))
       ->setSetting('target_type', 'user')
       ->setSetting('handler', 'search_api')
       ->setSetting('handler_settings', [
@@ -444,8 +465,8 @@ class Job extends ContentEntityBase implements JobInterface {
       ->setDisplayConfigurable('view', TRUE);
 
     $fields['withdrawn'] = BaseFieldDefinition::create('timestamp')
-      ->setLabel(t('Withdrawn'))
-      ->setDescription(t('The time the job was withdrawn'))
+      ->setLabel(new TranslatableMarkup('Withdrawn'))
+      ->setDescription(new TranslatableMarkup('The time the job was withdrawn'))
       ->setDisplayConfigurable('form', FALSE)
       ->setDisplayConfigurable('view', FALSE);
 

@@ -1,4 +1,4 @@
-# Job routing definition
+# Job routing definition.
 entity.contacts_job.canonical:
   route_name: entity.contacts_job.canonical
   base_route: entity.contacts_job.canonical
@@ -24,3 +24,13 @@ entity.contacts_job.collection:
   route_name: entity.contacts_job.collection
   base_route: system.admin_content
   title: 'Job Board'
+
+# Job type task definitions.
+entity.contacts_job_type.edit_form:
+  title: 'Edit'
+  route_name: entity.contacts_job_type.edit_form
+  base_route: entity.contacts_job_type.edit_form
+entity.contacts_job_type.collection:
+  title: List
+  route_name: entity.contacts_job_type.collection
+  base_route: entity.contacts_job_type.collection

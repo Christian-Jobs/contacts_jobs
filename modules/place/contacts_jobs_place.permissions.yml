@@ -1,0 +1,2 @@
+permission_callbacks:
+  - Drupal\contacts_jobs_place\PlacePermissions::permissions

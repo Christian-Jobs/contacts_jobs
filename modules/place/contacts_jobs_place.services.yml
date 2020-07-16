@@ -1,0 +1,4 @@
+services:
+  plugin.manager.contacts_jobs_place.place_handler:
+    class: Drupal\contacts_jobs_place\PlaceHandlerPluginManager
+    parent: default_plugin_manager

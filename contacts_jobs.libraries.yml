@@ -1,0 +1,5 @@
+contacts_jobs.salary.widget:
+  version: VERSION
+  css:
+    theme:
+      css/salary.widget.css: {}
