@@ -27,7 +27,7 @@ class SalaryDefault extends WidgetBase {
     $element += [
       '#type' => 'fieldset',
       '#attributes' => [
-        'class' => 'salary-widget-default',
+        'class' => ['salary-widget-default'],
       ],
       '#attached' => [
         'library' => [

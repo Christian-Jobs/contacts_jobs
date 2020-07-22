@@ -38,6 +38,7 @@ class SalaryDefault extends FormatterBase {
 
     $periods = [
       SalaryItem::TYPE_PA => $this->t('per Annum'),
+      SalaryItem::TYPE_PM => $this->t('per Month'),
       SalaryItem::TYPE_PW => $this->t('per Week'),
       SalaryItem::TYPE_PD => $this->t('per Day'),
       SalaryItem::TYPE_PH => $this->t('per Hour'),

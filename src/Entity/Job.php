@@ -220,8 +220,8 @@ class Job extends ContentEntityBase implements JobInterface {
    * {@inheritdoc}
    */
   public function isPromoted() {
-    $start = $this->getPublishStartTime();
-    $end = $this->getPublishEndTime();
+    $start = $this->getPromotedStartTime();
+    $end = $this->getPromotedEndTime();
     return ($start < time() && $end > time()) ? TRUE : FALSE;
   }
 
