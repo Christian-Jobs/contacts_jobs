@@ -22,6 +22,7 @@ use Drupal\Core\Render\Element;
 function template_preprocess_contacts_job(array &$variables) {
   // Fetch Job Entity Object.
   $contacts_job = $variables['elements']['#contacts_job'];
+  $variables['view_mode'] = $variables['elements']['#view_mode'];
 
   $variables['url'] = $contacts_job->toUrl()->toString();
 
