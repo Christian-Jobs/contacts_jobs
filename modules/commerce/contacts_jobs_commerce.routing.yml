@@ -45,3 +45,11 @@ contacts_jobs_commerce.payment.cancel:
     parameters:
       commerce_order:
         type: 'entity:commerce_order'
+
+contacts_jobs_commerce.settings:
+  path: '/admin/config/contacts-jobs/commerce'
+  defaults:
+    _title: 'Job board commerce settings'
+    _form: 'Drupal\contacts_jobs_commerce\Form\SettingsForm'
+  requirements:
+    _permission: 'administer site configuration'

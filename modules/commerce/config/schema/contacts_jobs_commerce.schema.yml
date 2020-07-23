@@ -1,0 +1,6 @@
+contacts_jobs_commerce.settings:
+  type: config_object
+  mapping:
+    store_id:
+      type: integer
+      label: 'Store ID'

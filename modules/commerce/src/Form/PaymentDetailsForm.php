@@ -60,6 +60,13 @@ class PaymentDetailsForm extends FormBase {
   protected $eventDispatcher;
 
   /**
+   * The job board commerce config.
+   *
+   * @var \Drupal\Core\Config\ImmutableConfig
+   */
+  protected $config;
+
+  /**
    * The order.
    *
    * @var \Drupal\commerce_order\Entity\OrderInterface
@@ -77,6 +84,7 @@ class PaymentDetailsForm extends FormBase {
     $form->paymentOptionsBuilder = $container->get('commerce_payment.options_builder');
     $form->inlineFormManager = $container->get('plugin.manager.commerce_inline_form');
     $form->eventDispatcher = $container->get('event_dispatcher');
+    $form->config = $container->get('config.factory')->get('contacts_jobs_commerce.settings');
     return $form;
   }
 
@@ -404,7 +412,7 @@ class PaymentDetailsForm extends FormBase {
       /** @var \Drupal\commerce_order\Entity\OrderInterface $this->order */
       $this->order = $storage->create([
         'type' => 'contacts_job',
-        'store_id' => 3,
+        'store_id' => $this->getStoreId(),
         'contacts_job' => $job->id(),
         'state' => 'draft',
         'uid' => $this->currentUser()->id(),
@@ -428,6 +436,28 @@ class PaymentDetailsForm extends FormBase {
       $this->order->addItem($order_item);
       $this->order->save();
     }
+  }
+
+  /**
+   * Get the store ID for the job order.
+   *
+   * @return int|null
+   *   The store ID, if there is one.
+   */
+  protected function getStoreId(): ?int {
+    // Check our config.
+    if ($store_id = $this->config->get('store_id')) {
+      return $store_id;
+    }
+
+    // Get the default.
+    /** @var \Drupal\commerce_store\StoreStorageInterface $store_storage */
+    $store_storage = $this->entityTypeManager->getStorage('commerce_store');
+    if ($store = $store_storage->loadDefault()) {
+      return $store->id();
+    }
+
+    return NULL;
   }
 
 }

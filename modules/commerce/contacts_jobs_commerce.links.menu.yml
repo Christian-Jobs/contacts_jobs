@@ -1,0 +1,7 @@
+# The jobs commmerce settings form.
+contacts_jobs_commerce.settings:
+  title: 'Job board commerce settings'
+  route_name: contacts_jobs_commerce.settings
+  description: 'Manage the commerce integration for the job board.'
+  parent: system.admin_config_system
+  weight: 99
