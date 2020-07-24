@@ -1,0 +1,5 @@
+services:
+  access_check.contacts_jobs_dashboard.dashboard_role:
+    class: Drupal\contacts_jobs_dashboard\Access\RoleAccessCheck
+    tags:
+      - { name: access_check, applies_to: _dashboard_role }

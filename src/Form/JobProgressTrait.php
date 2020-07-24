@@ -8,7 +8,7 @@ use Drupal\Core\Routing\RouteMatchInterface;
 /**
  * Trait to build the job progress bar.
  *
- * @package Drupal\nw_jobs\Form
+ * @package Drupal\contacts_jobs_dashboard\Form
  *
  * @todo: Move step declarations into a hook with a cache.
  */

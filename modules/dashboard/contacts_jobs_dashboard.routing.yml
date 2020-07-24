@@ -1,0 +1,20 @@
+# @todo Add access requirement for only seeing your own tab.
+contacts_jobs_dashboard.user.organisations:
+  path: '/user/{user}/related-organisations'
+  defaults:
+    _controller: '\Drupal\contacts_jobs_dashboard\Controller\DashboardController::myOrganisationsPage'
+    _title: 'My Organisations'
+  requirements:
+    _user_is_logged_in: 'TRUE'
+    _dashboard_role: 'crm_indiv'
+    _entity_access: 'user.dashboard'
+
+contacts_jobs_dashboard.user.team:
+  path: '/user/{user}/team'
+  defaults:
+    _controller: '\Drupal\contacts_jobs_dashboard\Controller\DashboardController::organisationTeamPage'
+    _title_callback: '\Drupal\contacts_jobs_dashboard\Controller\DashboardController::teamTitle'
+  requirements:
+    _user_is_logged_in: 'TRUE'
+    _dashboard_role: 'crm_org'
+    _entity_access: 'user.manage_group'

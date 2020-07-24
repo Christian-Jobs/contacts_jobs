@@ -2,7 +2,7 @@ type: module
 core: 8.x
 name: Place
 description: "Place Storage"
-package: RLMumford
+package: Contacts
 
 dependencies:
   - entity:entity

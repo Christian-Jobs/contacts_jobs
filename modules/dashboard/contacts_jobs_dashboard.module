@@ -1,0 +1,224 @@
+<?php
+
+/**
+ * @file
+ * Module for for Jobboard Dashboard.
+ */
+
+use Drupal\Core\Access\AccessResult;
+use Drupal\Core\Entity\Display\EntityViewDisplayInterface;
+use Drupal\Core\Entity\EntityInterface;
+use Drupal\Core\Session\AccountInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\profile\Entity\ProfileInterface;
+use Drupal\user\UserInterface;
+use Drupal\Core\Form\FormStateInterface;
+
+/**
+ * Implements hook_contacts_user_dashboard_local_tasks_allowed_alter().
+ */
+function contacts_jobs_dashboard_contacts_user_dashboard_local_tasks_allowed_alter(&$item_list) {
+  // @todo Move event based tasks to the relevant module.
+  $item_list = array_merge($item_list, [
+    'contacts_user_dashboard_tab:edit_default_indiv',
+    'contacts_jobs_dashboard.user.organisations',
+    'contacts_jobs_dashboard.user.team',
+    'profile.user_page:crm_org',
+    'entity.user.canonical',
+  ]);
+}
+
+/**
+ * Implements hook_contacts_user_dashboard_local_tasks_move_alter().
+ */
+function contacts_jobs_dashboard_contacts_user_dashboard_local_tasks_move_alter(&$item_list) {
+  $item_list = array_merge($item_list, [
+    'entity.user.edit_form' => 'contacts_user_dashboard_tab:edit_default_indiv',
+    'profile.user_page:crm_indiv' => 'contacts_user_dashboard_tab:edit_default_indiv',
+  ]);
+}
+
+/**
+ * Implements hook_contacts_user_dashboard_local_tasks_rename_alter().
+ */
+function contacts_jobs_dashboard_contacts_user_dashboard_local_tasks_rename_alter(&$item_list) {
+  $item_list = array_merge($item_list, [
+    'contacts_user_dashboard_tab:user_summary' => t('Dashboard'),
+    'entity.user.edit_form' => t('Account'),
+    'profile.user_page:crm_indiv' => t('Contact & details'),
+    'profile.user_page:crm_org' => t('Edit'),
+  ]);
+}
+
+/**
+ * Implements hook_contacts_user_dashboard_local_tasks_order_alter().
+ */
+function contacts_jobs_dashboard_contacts_user_dashboard_local_tasks_order_alter(&$item_list) {
+  $item_list = array_merge($item_list, [
+    'profile.user_page:crm_indiv' => 20,
+    'profile.user_page:crm_org' => 20,
+    'entity.user.edit_form' => 30,
+    'contacts_jobs_dashboard.user.organisations' => 30,
+    'contacts_jobs_dashboard.user.team' => 30,
+  ]);
+}
+
+/**
+ * Implements hook_contacts_user_dashboard_local_tasks().
+ */
+function contacts_jobs_dashboard_contacts_user_dashboard_local_tasks($base_plugin_definition) {
+  $tasks = [];
+
+  // Default tab to place profile and edit form under.
+  $tasks['edit_default_indiv'] = [
+    'route_name' => 'profile.user_page.single',
+    'title' => t('Edit'),
+    'base_route' => 'entity.user.canonical',
+    'route_parameters' => [
+      'profile_type' => 'crm_indiv',
+    ],
+  ] + $base_plugin_definition;
+
+  return $tasks;
+}
+
+/**
+ * Implements hook_contacts_user_dashboard_user_summary_blocks_alter().
+ */
+function contacts_jobs_dashboard_contacts_user_dashboard_user_summary_blocks_alter(&$content, UserInterface $user) {
+  $profile = $user->profile_crm_indiv->entity;
+  if ($profile instanceof ProfileInterface) {
+    $view_builder = \Drupal::entityTypeManager()->getViewBuilder('profile');
+    $content['user']['#content'] = $view_builder->view($profile, 'user_dashboard');
+  }
+
+  if ($user->hasRole('crm_indiv')) {
+    $content['orgs'] = [
+      '#type' => 'user_dashboard_summary',
+      '#title' => 'Organisations',
+      '#buttons' => [
+        [
+          'text' => t('Manage'),
+          'route_name' => 'contacts_jobs_dashboard.user.organisations',
+          'route_parameters' => [
+            'user' => $user->id(),
+          ],
+        ],
+      ],
+    ];
+
+    $parent_org_view_block = \Drupal::service('plugin.manager.block')->createInstance('views_block:contacts_orgs_user_dash-orgs_summary');
+    $block_content = $parent_org_view_block->build();
+    $content['orgs']['#content'] = [
+      '#theme' => 'block',
+      '#attributes' => [],
+      '#configuration' => $parent_org_view_block->getConfiguration(),
+      '#plugin_id' => $parent_org_view_block->getPluginId(),
+      '#base_plugin_id' => $parent_org_view_block->getBaseId(),
+      '#derivative_plugin_id' => $parent_org_view_block->getDerivativeId(),
+      '#weight' => $parent_org_view_block->getConfiguration()['weight'] ?? 0,
+      'content' => $block_content,
+    ];
+  }
+  elseif ($user->hasRole('crm_org')) {
+    $content['indivs'] = [
+      '#type' => 'user_dashboard_summary',
+      '#title' => new TranslatableMarkup('Team Members'),
+      '#buttons' => [
+        [
+          'text' => t('Manage'),
+          'route_name' => 'contacts_jobs_dashboard.user.team',
+          'route_parameters' => [
+            'user' => $user->id(),
+          ],
+        ],
+      ],
+    ];
+
+    $parent_org_view_block = \Drupal::service('plugin.manager.block')->createInstance('views_block:contacts_orgs_manage-member_indivs_summary');
+    $block_content = $parent_org_view_block->build();
+    $content['indivs']['#content'] = [
+      '#theme' => 'block',
+      '#attributes' => [],
+      '#configuration' => $parent_org_view_block->getConfiguration(),
+      '#plugin_id' => $parent_org_view_block->getPluginId(),
+      '#base_plugin_id' => $parent_org_view_block->getBaseId(),
+      '#derivative_plugin_id' => $parent_org_view_block->getDerivativeId(),
+      '#weight' => $parent_org_view_block->getConfiguration()['weight'] ?? 0,
+      'content' => $block_content,
+    ];
+  }
+}
+
+/**
+ * Implements hook_entity_extra_field_info().
+ */
+function contacts_jobs_dashboard_entity_extra_field_info() {
+  $extra = [];
+
+  $extra['profile']['crm_indiv']['display']['user_email'] =
+    $extra['profile']['crm_org']['display']['user_email'] = [
+      'label' => new TranslatableMarkup('Email (from user)'),
+      'weight' => 0,
+      'visible' => FALSE,
+    ];
+
+  return $extra;
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_view() for profile.
+ */
+function contacts_jobs_dashboard_profile_view(array &$build, EntityInterface $entity, EntityViewDisplayInterface $display, $view_mode) {
+  /** @var \Drupal\profile\Entity\ProfileInterface $entity */
+  if (in_array($entity->bundle(), ['crm_indiv', 'crm_org']) && $display->getComponent('user_email')) {
+    $build['user_email'] = $entity->getOwner()->get('mail')->view();
+  }
+}
+
+/**
+ * Implements hook_field_widget_form_alter().
+ */
+function contacts_jobs_dashboard_field_widget_form_alter(&$element, FormStateInterface &$form_state, $context) {
+  if (!in_array($context['items']->getName(), ['crm_dob'])) {
+    return;
+  }
+
+  if (get_class($context['widget']) === 'Drupal\datetime\Plugin\Field\FieldWidget\DateTimeDatelistWidget') {
+    $element['value']['#date_year_range'] = date('Y') . ':1900';
+  }
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_access() for user.
+ */
+function contacts_jobs_dashboard_user_access(AccountInterface $user, $operation, AccountInterface $account) {
+  if (in_array($operation, ['update_group', 'manage_group', 'dashboard'])) {
+    if ($operation == 'manage_group') {
+      $permission = 'manage organisation';
+    }
+    else {
+      $permission = 'edit organisation';
+    }
+
+    /* @var \Drupal\group\Entity\GroupInterface $group */
+    $group = $user->get('group')->entity;
+
+    // Check for membership.
+    $existing = $group && !$group->isNew() ? $group->getContentByEntityId('group_membership', $account->id()) : [];
+    if (!$existing) {
+      return AccessResult::neutral();
+    }
+
+    /* @var \Drupal\group\Entity\GroupContentInterface $membership */
+    $membership = reset($existing);
+
+    // Check group role/permission.
+    foreach ($membership->get('group_roles')->referencedEntities() as $role) {
+      /* @var \Drupal\group\Entity\GroupRoleInterface $role */
+      if ($role->hasPermission($permission)) {
+        return AccessResult::allowed();
+      }
+    }
+  }
+}
