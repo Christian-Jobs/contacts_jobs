@@ -7,3 +7,10 @@ contacts_jobs_dashboard.user.team:
   route_name: contacts_jobs_dashboard.user.team
   base_route: entity.user.canonical
   title: 'Team'
+  weight: 30
+
+contacts_jobs_dashboard.user.jobs:
+  route_name: contacts_jobs_dashboard.user.jobs
+  base_route: entity.user.canonical
+  title: 'Jobs'
+  weight: 40

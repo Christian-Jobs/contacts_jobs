@@ -130,6 +130,19 @@ class DashboardController extends ControllerBase {
   }
 
   /**
+   * Title callback for the manage jobs page.
+   *
+   * @param \Drupal\user\UserInterface $user
+   *   The organisation user.
+   *
+   * @return \Drupal\Core\StringTranslation\TranslatableMarkup
+   *   The page title.
+   */
+  public function jobsTitle(UserInterface $user) {
+    return $this->t('@label Jobs', ['@label' => $user->label()]);
+  }
+
+  /**
    * Page for selecting existing organisations to edit.
    *
    * @return array|\Symfony\Component\HttpFoundation\RedirectResponse
@@ -263,7 +276,7 @@ class DashboardController extends ControllerBase {
    *   The user requesting access.
    *
    * @return array
-   *   A group submission form.
+   *   A group team members page.
    */
   public function organisationTeamPage(AccountInterface $user) {
     $content = [];
@@ -335,6 +348,41 @@ class DashboardController extends ControllerBase {
       '#base_plugin_id' => $members_form_block->getBaseId(),
       '#derivative_plugin_id' => $members_form_block->getDerivativeId(),
       '#weight' => $members_form_block->getConfiguration()['weight'] ?? 0,
+      'content' => $block_content,
+    ];
+
+    return $content;
+  }
+
+  /**
+   * Allow group recruiters to manage group jobs.
+   *
+   * @param \Drupal\Core\Session\AccountInterface $user
+   *   The user requesting access.
+   *
+   * @return array
+   *   A group jobs page.
+   */
+  public function organisationJobsPage(AccountInterface $user) {
+    $content = [];
+
+    $content['help_text'] = [
+      '#type' => 'html_tag',
+      '#tag' => 'p',
+      '#value' => $this->t("This page is for managing your organisation's jobs."),
+    ];
+
+    $members_view_block = \Drupal::service('plugin.manager.block')->createInstance('views_block:contacts_jobs_manage-org_jobs');
+
+    $block_content = $members_view_block->build();
+    $content['members'] = [
+      '#theme' => 'block',
+      '#attributes' => [],
+      '#configuration' => $members_view_block->getConfiguration(),
+      '#plugin_id' => $members_view_block->getPluginId(),
+      '#base_plugin_id' => $members_view_block->getBaseId(),
+      '#derivative_plugin_id' => $members_view_block->getDerivativeId(),
+      '#weight' => $members_view_block->getConfiguration()['weight'] ?? 0,
       'content' => $block_content,
     ];
 

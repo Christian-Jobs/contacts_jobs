@@ -23,6 +23,7 @@ function contacts_jobs_dashboard_contacts_user_dashboard_local_tasks_allowed_alt
     'contacts_user_dashboard_tab:edit_default_indiv',
     'contacts_jobs_dashboard.user.organisations',
     'contacts_jobs_dashboard.user.team',
+    'contacts_jobs_dashboard.user.jobs',
     'profile.user_page:crm_org',
     'entity.user.canonical',
   ]);
@@ -138,6 +139,33 @@ function contacts_jobs_dashboard_contacts_user_dashboard_user_summary_blocks_alt
     $parent_org_view_block = \Drupal::service('plugin.manager.block')->createInstance('views_block:contacts_orgs_manage-member_indivs_summary');
     $block_content = $parent_org_view_block->build();
     $content['indivs']['#content'] = [
+      '#theme' => 'block',
+      '#attributes' => [],
+      '#configuration' => $parent_org_view_block->getConfiguration(),
+      '#plugin_id' => $parent_org_view_block->getPluginId(),
+      '#base_plugin_id' => $parent_org_view_block->getBaseId(),
+      '#derivative_plugin_id' => $parent_org_view_block->getDerivativeId(),
+      '#weight' => $parent_org_view_block->getConfiguration()['weight'] ?? 0,
+      'content' => $block_content,
+    ];
+
+    $content['org_jobs'] = [
+      '#type' => 'user_dashboard_summary',
+      '#title' => new TranslatableMarkup('Jobs'),
+      '#buttons' => [
+        [
+          'text' => t('Manage'),
+          'route_name' => 'contacts_jobs_dashboard.user.jobs',
+          'route_parameters' => [
+            'user' => $user->id(),
+          ],
+        ],
+      ],
+    ];
+
+    $parent_org_view_block = \Drupal::service('plugin.manager.block')->createInstance('views_block:contacts_jobs_manage-org_jobs_summary');
+    $block_content = $parent_org_view_block->build();
+    $content['org_jobs']['#content'] = [
       '#theme' => 'block',
       '#attributes' => [],
       '#configuration' => $parent_org_view_block->getConfiguration(),

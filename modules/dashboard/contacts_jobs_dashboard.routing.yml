@@ -18,3 +18,13 @@ contacts_jobs_dashboard.user.team:
     _user_is_logged_in: 'TRUE'
     _dashboard_role: 'crm_org'
     _entity_access: 'user.manage_group'
+
+contacts_jobs_dashboard.user.jobs:
+  path: '/user/{user}/jobs'
+  defaults:
+    _controller: '\Drupal\contacts_jobs_dashboard\Controller\DashboardController::organisationJobsPage'
+    _title_callback: '\Drupal\contacts_jobs_dashboard\Controller\DashboardController::jobsTitle'
+  requirements:
+    _user_is_logged_in: 'TRUE'
+    _dashboard_role: 'crm_org'
+    _entity_access: 'user.manage_jobs'
