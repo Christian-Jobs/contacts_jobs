@@ -126,7 +126,7 @@ class DashboardController extends ControllerBase {
    *   The page title.
    */
   public function teamTitle(UserInterface $user) {
-    return $this->t('@label Team', ['@label' => $user->label()]);
+    return $this->t('Team for @label', ['@label' => $user->label()]);
   }
 
   /**
@@ -139,7 +139,7 @@ class DashboardController extends ControllerBase {
    *   The page title.
    */
   public function jobsTitle(UserInterface $user) {
-    return $this->t('@label Jobs', ['@label' => $user->label()]);
+    return $this->t('Jobs for @label', ['@label' => $user->label()]);
   }
 
   /**
@@ -365,12 +365,6 @@ class DashboardController extends ControllerBase {
    */
   public function organisationJobsPage(AccountInterface $user) {
     $content = [];
-
-    $content['help_text'] = [
-      '#type' => 'html_tag',
-      '#tag' => 'p',
-      '#value' => $this->t("This page is for managing your organisation's jobs."),
-    ];
 
     $members_view_block = \Drupal::service('plugin.manager.block')->createInstance('views_block:contacts_jobs_manage-org_jobs');
 
