@@ -7,7 +7,6 @@ use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Entity\EntityFormBuilder;
 use Drupal\Core\Entity\EntityTypeManager;
 use Drupal\Core\Form\OptGroup;
-use Drupal\Core\Link;
 use Drupal\Core\Plugin\Context\Context;
 use Drupal\Core\Plugin\Context\ContextDefinition;
 use Drupal\Core\Session\AccountInterface;
@@ -455,13 +454,18 @@ class DashboardController extends ControllerBase {
       'content' => $block_content,
     ];
 
-    // @fixme Add a registration route link.
-    $register_link = Link::fromTextAndUrl($this->t('click here'), Url::fromRoute('user.logout'))->toString();
     $content['create_parent'] = [
       '#type' => 'html_tag',
       '#tag' => 'p',
-      '#value' => 'If you can\'t find your organisation with the link above ' . $register_link . ' to register a new one.',
-      '#prefix' => '<h2>...or register a new Organisation</h2>',
+      '#value' => $this->t("If you can't find your organisation with the link above, click the link below to register a new one."),
+      '#prefix' => '<h2>Register a new Organisation</h2>',
+    ];
+
+    $content['create_org_link'] = [
+      '#type' => 'link',
+      '#title' => $this->t('Register New Organisation'),
+      '#url' => Url::fromRoute('contacts_jobs_dashboard.recruiter_organisation'),
+      '#attributes' => ['class' => ['btn', 'btn-primary', 'my-3']],
     ];
 
     return $content;

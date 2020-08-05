@@ -28,3 +28,11 @@ contacts_jobs_dashboard.user.jobs:
     _user_is_logged_in: 'TRUE'
     _dashboard_role: 'crm_org'
     _entity_access: 'user.manage_jobs'
+
+contacts_jobs_dashboard.recruiter_organisation:
+  path: '/recruiter/register/organization'
+  defaults:
+    _controller: '\Drupal\contacts_jobs_dashboard\Controller\RegisterOrgController::register'
+    _title: 'Add organisation'
+  requirements:
+    _role: 'recruiter'

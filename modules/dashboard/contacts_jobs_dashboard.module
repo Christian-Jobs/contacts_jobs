@@ -13,6 +13,7 @@ use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\profile\Entity\ProfileInterface;
 use Drupal\user\UserInterface;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\user\Entity\User;
 
 /**
  * Implements hook_contacts_user_dashboard_local_tasks_allowed_alter().
@@ -247,6 +248,45 @@ function contacts_jobs_dashboard_user_access(AccountInterface $user, $operation,
       if ($role->hasPermission($permission)) {
         return AccessResult::allowed();
       }
+    }
+  }
+}
+
+/**
+ * Implements hook_form_FORM_ID_alter() for user_register_form.
+ */
+function contacts_jobs_dashboard_form_user_register_form_alter(&$form, FormStateInterface $form_state, $form_id) {
+  $form['recruiter_or_candidate'] = [
+    '#type' => 'radios',
+    '#weight' => -1,
+    '#options' => [
+      'recruiter' => t('Recruiter'),
+      'candidate' => t('Candidate'),
+    ],
+    '#default_value' => 'recruiter',
+    '#required' => TRUE,
+  ];
+
+  $form['actions']['submit']['#submit'][] = '_contacts_jobs_dashboard_register_submit';
+}
+
+/**
+ * User registration submit handler.
+ */
+function _contacts_jobs_dashboard_register_submit(array &$form, FormStateInterface $form_state) {
+  if ($form_state->getValue('recruiter_or_candidate') == 'recruiter') {
+    // If the user has indicated that they're a recruiter, add the recruiter
+    // role and send them to the organisation page.
+    // @todo This assumes that the user is immediately logged in on registration
+    // and doesn't make use of an activation email.
+    // When we switch to an activation email, this logic will need moving to
+    // the post-activation confirmation screen.
+    if (!\Drupal::currentUser()->isAnonymous()) {
+      /* @var \Drupal\user\Entity\User $user */
+      $user = User::load(\Drupal::currentUser()->id());
+      $user->addRole('recruiter');
+      $user->save();
+      $form_state->setRedirect('contacts_jobs_dashboard.recruiter_organisation');
     }
   }
 }
