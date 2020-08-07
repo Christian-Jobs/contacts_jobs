@@ -1,0 +1,3 @@
+include:
+  project: 'freelygive/drupal-gitlab-ci'
+  file: 'common.yml'
