@@ -89,9 +89,9 @@ function contacts_jobs_dashboard_contacts_user_dashboard_local_tasks($base_plugi
  */
 function contacts_jobs_dashboard_contacts_user_dashboard_user_summary_blocks_alter(&$content, UserInterface $user) {
   $profile = $user->profile_crm_indiv->entity;
+  $profile_view_builder = \Drupal::entityTypeManager()->getViewBuilder('profile');
   if ($profile instanceof ProfileInterface) {
-    $view_builder = \Drupal::entityTypeManager()->getViewBuilder('profile');
-    $content['user']['#content'] = $view_builder->view($profile, 'user_dashboard');
+    $content['user']['#content'] = $profile_view_builder->view($profile, 'user_dashboard');
   }
 
   if ($user->hasRole('crm_indiv')) {
@@ -123,6 +123,23 @@ function contacts_jobs_dashboard_contacts_user_dashboard_user_summary_blocks_alt
     ];
   }
   elseif ($user->hasRole('crm_org')) {
+    if (isset($content['user'])) {
+      $profile = $user->profile_crm_org->entity;
+      if ($profile instanceof ProfileInterface) {
+        $content['user']['#content'] = $profile_view_builder->view($profile, 'user_dashboard');
+        $content['user']['#buttons'] = [
+          [
+            'text' => new TranslatableMarkup('Update details'),
+            'route_name' => 'profile.user_page.single',
+            'route_parameters' => [
+              'user' => $user->id(),
+              'profile_type' => 'crm_org',
+            ],
+          ],
+        ];
+      }
+    }
+
     $content['indivs'] = [
       '#type' => 'user_dashboard_summary',
       '#title' => new TranslatableMarkup('Team Members'),
@@ -220,9 +237,11 @@ function contacts_jobs_dashboard_field_widget_form_alter(&$element, FormStateInt
 
 /**
  * Implements hook_ENTITY_TYPE_access() for user.
+ *
+ * @todo Move this into the appropriate contacts module.
  */
 function contacts_jobs_dashboard_user_access(AccountInterface $user, $operation, AccountInterface $account) {
-  if (in_array($operation, ['update_group', 'manage_group', 'dashboard'])) {
+  if (in_array($operation, ['view', 'update_group', 'manage_group', 'dashboard'])) {
     if ($operation == 'manage_group') {
       $permission = 'manage organisation';
     }
@@ -250,6 +269,26 @@ function contacts_jobs_dashboard_user_access(AccountInterface $user, $operation,
       }
     }
   }
+
+  return AccessResult::neutral();
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_access() for profile.
+ *
+ * @todo Move this into the appropriate contacts module.
+ */
+function contacts_jobs_dashboard_profile_access(ProfileInterface $profile, $operation, AccountInterface $account) {
+  if ($profile->bundle() !== 'crm_org') {
+    return AccessResult::neutral();
+  }
+
+  if ($operation == 'update') {
+    $user = $profile->getOwner();
+    return contacts_jobs_dashboard_user_access($user, 'update_group', $account);
+  }
+
+  return AccessResult::neutral();
 }
 
 /**
