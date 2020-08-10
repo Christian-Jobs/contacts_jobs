@@ -4,3 +4,7 @@ services:
     arguments: ['@database']
     tags:
       - { name: event_subscriber }
+
+  contacts_jobs.job_posting_flow_manager:
+    class: Drupal\contacts_jobs\JobPostingFlowManager
+    arguments: ['@request_stack', '@current_route_match', '@event_dispatcher']

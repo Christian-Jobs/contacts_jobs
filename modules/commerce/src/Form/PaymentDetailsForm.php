@@ -7,7 +7,6 @@ use Drupal\commerce_payment\Plugin\Commerce\PaymentGateway\SupportsStoredPayment
 use Drupal\Component\Render\FormattableMarkup;
 use Drupal\Component\Utility\NestedArray;
 use Drupal\contacts_jobs\Entity\JobInterface;
-use Drupal\contacts_jobs\Form\JobProgressTrait;
 use Drupal\contacts_jobs_commerce\Event\JobProductVariationEvent;
 use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
@@ -22,7 +21,12 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  */
 class PaymentDetailsForm extends FormBase {
 
-  use JobProgressTrait;
+  /**
+   * The job we are editing the employer for.
+   *
+   * @var \Drupal\contacts_jobs\Entity\JobInterface
+   */
+  protected $job;
 
   /**
    * The entity type manager.
@@ -74,6 +78,20 @@ class PaymentDetailsForm extends FormBase {
   protected $order;
 
   /**
+   * The job posting flow manager.
+   *
+   * @var \Drupal\contacts_jobs\JobPostingFlowManager
+   */
+  protected $flowManager;
+
+  /**
+   * The steps.
+   *
+   * @var \Drupal\contacts_jobs\JobPostingSteps
+   */
+  protected $steps;
+
+  /**
    * {@inheritdoc}
    */
   public static function create(ContainerInterface $container) {
@@ -85,6 +103,7 @@ class PaymentDetailsForm extends FormBase {
     $form->inlineFormManager = $container->get('plugin.manager.commerce_inline_form');
     $form->eventDispatcher = $container->get('event_dispatcher');
     $form->config = $container->get('config.factory')->get('contacts_jobs_commerce.settings');
+    $form->flowManager = $container->get('contacts_jobs.job_posting_flow_manager');
     return $form;
   }
 
@@ -125,8 +144,8 @@ class PaymentDetailsForm extends FormBase {
     }
     $this->job = $contacts_job;
 
-    $this->getWorkflowFromRoute($route_match);
-    $this->buildProgress($form);
+    $this->steps = $this->flowManager->getSteps($this->job);
+    $form['_progress'] = $this->flowManager->buildProgress($this->steps);
 
     $this->getOrderForJob($contacts_job);
     if (!$this->order) {
@@ -210,6 +229,8 @@ class PaymentDetailsForm extends FormBase {
     }
 
     $form['actions'] = ['#type' => 'actions'];
+    $this->flowManager->actions($form['actions'], $form, $form_state, $this->steps, $this->job);
+    // Overwrite the main action.
     $form['actions']['submit'] = [
       '#type' => 'submit',
       '#value' => $this->t('Make payment'),
@@ -373,7 +394,7 @@ class PaymentDetailsForm extends FormBase {
     $this->order->save();
     $form_state->setRedirect('contacts_jobs_commerce.contacts_job.payment_process', [
       'contacts_job' => $this->job->id(),
-      'workflow' => $this->workflow,
+      'workflow' => $this->flowManager->getActiveWorkflow(),
     ]);
   }
 
@@ -401,7 +422,11 @@ class PaymentDetailsForm extends FormBase {
 
     if (!$this->order) {
       // Trigger the product variation event to determine what to use.
-      $event = new JobProductVariationEvent($job, $this->workflow, $this->entityTypeManager->getStorage('commerce_product'));
+      $event = new JobProductVariationEvent(
+        $job,
+        $this->flowManager->getActiveWorkflow(),
+        $this->entityTypeManager->getStorage('commerce_product')
+      );
       $this->eventDispatcher->dispatch($event::NAME, $event);
       $variation = $event->getProductVariation();
       // Don't create the order if there isn't a variation.

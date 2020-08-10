@@ -82,6 +82,7 @@ class JobHtmlRouteProvider extends AdminHtmlRouteProvider {
           '_title' => 'Post a job',
           'contacts_job_type' => 'job',
           'workflow' => 'post',
+          'step' => 'job',
         ])
         ->setRequirement('_permission', 'post new jobs');
       $parameters[$bundle_entity_type_id] = ['type' => 'entity:' . $bundle_entity_type_id];
@@ -119,6 +120,7 @@ class JobHtmlRouteProvider extends AdminHtmlRouteProvider {
           '_title' => 'Edit employer',
           'contacts_job_type' => 'job',
           'workflow' => 'post',
+          'step' => 'employer',
         ])
         ->setRequirement('_permission', 'post new jobs');
       $parameters[$bundle_entity_type_id] = ['type' => 'entity:' . $bundle_entity_type_id];
@@ -142,7 +144,7 @@ class JobHtmlRouteProvider extends AdminHtmlRouteProvider {
   protected function getPostExistingRoute(EntityTypeInterface $entity_type) {
     if ($entity_type->hasLinkTemplate('post-existing-form')) {
       $entity_type_id = $entity_type->id();
-      $route = new Route($entity_type->getLinkTemplate('update-form'));
+      $route = new Route($entity_type->getLinkTemplate('post-existing-form'));
       // Use the update form handler, if available, otherwise default.
       $operation = 'default';
       if ($entity_type->getFormClass('update')) {
@@ -153,6 +155,7 @@ class JobHtmlRouteProvider extends AdminHtmlRouteProvider {
           '_entity_form' => "{$entity_type_id}.{$operation}",
           '_title' => 'Post job',
           'workflow' => 'post',
+          'step' => 'job',
         ])
         ->setRequirement('_entity_access', "{$entity_type_id}.update")
         ->setOption('parameters', [
@@ -185,6 +188,7 @@ class JobHtmlRouteProvider extends AdminHtmlRouteProvider {
           '_entity_form' => "{$entity_type_id}.{$operation}",
           '_title' => 'Edit job',
           'workflow' => 'edit',
+          'step' => 'job',
         ])
         ->setRequirement('_entity_access', "{$entity_type_id}.update")
         ->setOption('parameters', [
@@ -217,6 +221,7 @@ class JobHtmlRouteProvider extends AdminHtmlRouteProvider {
           '_entity_form' => "{$entity_type_id}.{$operation}",
           '_title' => 'Repost job',
           'workflow' => 'repost',
+          'step' => 'job',
         ])
         ->setRequirement('_entity_access', "{$entity_type_id}.update")
         ->setOption('parameters', [

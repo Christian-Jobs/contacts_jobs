@@ -9,7 +9,6 @@ use Drupal\commerce_payment\Plugin\Commerce\PaymentGateway\ManualPaymentGatewayI
 use Drupal\commerce_payment\Plugin\Commerce\PaymentGateway\OffsitePaymentGatewayInterface;
 use Drupal\commerce_payment\Plugin\Commerce\PaymentGateway\OnsitePaymentGatewayInterface;
 use Drupal\contacts_jobs\Entity\JobInterface;
-use Drupal\contacts_jobs\Form\JobProgressTrait;
 use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Routing\RouteMatchInterface;
@@ -24,7 +23,12 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  */
 class PaymentProcessForm extends FormBase {
 
-  use JobProgressTrait;
+  /**
+   * The job we are editing the employer for.
+   *
+   * @var \Drupal\contacts_jobs\Entity\JobInterface
+   */
+  protected $job;
 
   /**
    * The entity type manager.
@@ -55,6 +59,20 @@ class PaymentProcessForm extends FormBase {
   protected $order;
 
   /**
+   * The job posting flow manager.
+   *
+   * @var \Drupal\contacts_jobs\JobPostingFlowManager
+   */
+  protected $flowManager;
+
+  /**
+   * The steps.
+   *
+   * @var \Drupal\contacts_jobs\JobPostingSteps
+   */
+  protected $steps;
+
+  /**
    * {@inheritdoc}
    */
   public static function create(ContainerInterface $container) {
@@ -64,6 +82,7 @@ class PaymentProcessForm extends FormBase {
     $form->logger = $container->get('logger.channel.commerce_payment');
     $form->inlineFormManager = $container->get('plugin.manager.commerce_inline_form');
     $form->setMessenger($container->get('messenger'));
+    $form->flowManager = $container->get('contacts_jobs.job_posting_flow_manager');
     return $form;
   }
 
@@ -72,13 +91,6 @@ class PaymentProcessForm extends FormBase {
    */
   public function getFormId() {
     return 'contacts_jobs_commerce_payment_process';
-  }
-
-  /**
-   * {@inheritdoc}
-   */
-  protected function getActiveStep(): string {
-    return 'pay';
   }
 
   /**
@@ -110,8 +122,8 @@ class PaymentProcessForm extends FormBase {
     }
     $this->job = $contacts_job;
 
-    $this->getWorkflowFromRoute($route_match);
-    $this->buildProgress($form);
+    $this->steps = $this->flowManager->getSteps($this->job);
+    $form['_progress'] = $this->flowManager->buildProgress($this->steps);
 
     $this->getOrderForJob($contacts_job);
 
@@ -121,22 +133,22 @@ class PaymentProcessForm extends FormBase {
     }
 
     /** @var \Drupal\commerce_payment\Entity\PaymentGatewayInterface $payment_gateway */
-    $payment_gateway = $this->order->payment_gateway->entity;
+    $payment_gateway = $this->order->get('payment_gateway')->entity;
     $payment_gateway_plugin = $payment_gateway->getPlugin();
 
     $payment = $this->createPayment($payment_gateway);
 
     if ($payment_gateway_plugin instanceof OnsitePaymentGatewayInterface) {
       try {
-        $payment->payment_method = $this->order->payment_method->entity;
-        $payment_gateway_plugin->createPayment($payment, $this->configuration['capture']);
+        $payment->payment_method = $this->order->get('payment_method')->entity;
+        $payment_gateway_plugin->createPayment($payment, TRUE);
 
         if ($payment->isCompleted()) {
-          $this->job->setPublishStartTime(REQUEST_TIME)->save();
-          $this->messenger()->addStatus($this->t('Thank you for your payment. Your job has been published.'));
+          $this->job->setPublishStartTime(\Drupal::time()->getRequestTime())->save();
+          $this->messenger()->addStatus($this->t('Thank you for your payment. Your job vacancy %job has been published.', ['%job' => $contacts_job->label()]));
         }
         else {
-          $this->messenger()->addStatus($this->t('Thank you for your payment. Your job will be published when your payment is confirmed.'));
+          $this->messenger()->addStatus($this->t('Thank you for your payment. Your job vacancy %job will be published when your payment is confirmed.', ['%job' => $contacts_job->label()]));
         }
 
         return $this->redirectComplete();

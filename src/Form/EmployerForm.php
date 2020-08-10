@@ -5,35 +5,55 @@ namespace Drupal\contacts_jobs\Form;
 use Drupal\Core\Entity\ContentEntityForm;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Routing\RouteMatchInterface;
-use Drupal\Core\Url;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * The employer (organisation) form for a job.
  */
 class EmployerForm extends ContentEntityForm {
 
-  use JobProgressTrait;
+  /**
+   * The job we are editing the employer for.
+   *
+   * @var \Drupal\contacts_jobs\Entity\JobInterface
+   */
+  protected $job;
 
   /**
-   * The organisation, if any.
+   * The employer, if it already exists.
    *
    * @var \Drupal\user\UserInterface|null
    */
   protected $organisation;
 
   /**
+   * The job posting flow manager.
+   *
+   * @var \Drupal\contacts_jobs\JobPostingFlowManager
+   */
+  protected $flowManager;
+
+  /**
+   * The steps.
+   *
+   * @var \Drupal\contacts_jobs\JobPostingSteps
+   */
+  protected $steps;
+
+  /**
    * {@inheritdoc}
    */
-  protected function getActiveStep(): string {
-    return 'employer';
+  public static function create(ContainerInterface $container) {
+    /** @var static $form */
+    $form = parent::create($container);
+    $form->flowManager = $container->get('contacts_jobs.job_posting_flow_manager');
+    return $form;
   }
 
   /**
    * {@inheritdoc}
    */
   public function getEntityFromRouteMatch(RouteMatchInterface $route_match, $entity_type_id) {
-    $this->getWorkflowFromRoute($route_match);
-
     $this->job = $route_match->getParameter('contacts_job');
     $this->organisation = $this->job->get('organisation')->entity;
 
@@ -59,7 +79,9 @@ class EmployerForm extends ContentEntityForm {
    * {@inheritdoc}
    */
   public function form(array $form, FormStateInterface $form_state) {
-    $this->buildProgress($form);
+    $this->steps = $this->flowManager->getSteps($this->job);
+    $form['_progress'] = $this->flowManager->buildProgress($this->steps);
+
     $form = parent::form($form, $form_state);
 
     // Ensure the employer name is required.
@@ -76,26 +98,11 @@ class EmployerForm extends ContentEntityForm {
   protected function actions(array $form, FormStateInterface $form_state) {
     $actions['submit'] = [
       '#type' => 'submit',
-      '#value' => $this->t('Save & Next'),
-      '#submit' => ['::submitForm', '::save', '::submitNextStep'],
+      '#value' => $this->t('Save'),
+      '#submit' => ['::submitForm', '::save'],
     ];
 
-    if ($this->getRequest()->query->has('destination')) {
-      $url = Url::fromUserInput($this->getRequest()->query->get('destination'));
-    }
-    elseif ($this->job) {
-      $url = $this->job->toUrl();
-    }
-    if (isset($url)) {
-      $actions['cancel'] = [
-        '#type' => 'link',
-        '#title' => $this->t('Discard changes'),
-        '#attributes' => [
-          'class' => ['btn', 'btn-outline-secondary'],
-        ],
-        '#url' => $url,
-      ];
-    }
+    $this->flowManager->actions($actions, $form, $form_state, $this->steps, $this->job);
 
     return $actions;
   }
@@ -140,6 +147,15 @@ class EmployerForm extends ContentEntityForm {
         $org_field->setValue($this->organisation->id());
         $this->job->save();
       }
+    }
+
+    // Store the job on the form state for the flow manager submission handlers.
+    $form_state->set('job', $this->job);
+
+    // If we're not in an active workflow, we should set a message and redirect.
+    if (!$this->flowManager->getActiveWorkflow()) {
+      $this->messenger->addMessage($this->t('Your changes to %employer have been saved.', ['%job' => $this->organisation->label()]));
+      $form_state->setRedirect('entity.contacts_job.canonical', ['contacts_job' => $this->entity->id()]);
     }
 
     return $result;
