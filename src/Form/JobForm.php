@@ -4,9 +4,7 @@ namespace Drupal\contacts_jobs\Form;
 
 use Drupal\Core\Entity\ContentEntityForm;
 use Drupal\Core\Form\FormStateInterface;
-use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
-use Drupal\Core\Url;
 use Drupal\user\UserInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
@@ -17,7 +15,12 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  */
 class JobForm extends ContentEntityForm {
 
-  use JobProgressTrait;
+  /**
+   * The job posting flow manager.
+   *
+   * @var \Drupal\contacts_jobs\JobPostingFlowManager
+   */
+  protected $flowManager;
 
   /**
    * The current user.
@@ -27,11 +30,11 @@ class JobForm extends ContentEntityForm {
   protected $currentUser;
 
   /**
-   * {@inheritdoc}
+   * The steps.
+   *
+   * @var \Drupal\contacts_jobs\JobPostingSteps
    */
-  protected function getActiveStep(): string {
-    return 'job';
-  }
+  protected $steps;
 
   /**
    * {@inheritdoc}
@@ -39,24 +42,21 @@ class JobForm extends ContentEntityForm {
   public static function create(ContainerInterface $container) {
     /** @var static $form */
     $form = parent::create($container);
+    $form->flowManager = $container->get('contacts_jobs.job_posting_flow_manager');
     $form->currentUser = $container->get('current_user');
-    $form->requestStack = $container->get('request_stack');
+    $form->setMessenger($container->get('messenger'));
     return $form;
   }
 
   /**
    * {@inheritdoc}
    */
-  public function getEntityFromRouteMatch(RouteMatchInterface $route_match, $entity_type_id) {
-    $this->getWorkflowFromRoute($route_match);
-    return parent::getEntityFromRouteMatch($route_match, $entity_type_id);
-  }
-
-  /**
-   * {@inheritdoc}
-   */
   public function form(array $form, FormStateInterface $form_state) {
-    $this->buildProgress($form, 'job');
+    $this->steps = $this->flowManager->getSteps($this->entity);
+    if ($this->steps) {
+      $form['_progress'] = $this->flowManager->buildProgress($this->steps);
+    }
+
     $form = parent::form($form, $form_state);
 
     /* @var \Drupal\contacts_jobs\Entity\Job $job */
@@ -90,8 +90,8 @@ class JobForm extends ContentEntityForm {
     }
 
     // Display a warning if withdrawn.
-    if ($this->workflow == 'update' && $job->isWithdrawn()) {
-      \Drupal::messenger()->addWarning($this->t('This job has been withdrawn.'));
+    if ($this->flowManager->getActiveWorkflow() == 'update' && $job->isWithdrawn()) {
+      $this->messenger->addWarning($this->t('This job has been withdrawn.'));
     }
 
     // Show organisations as a select if we don't have global edit permission.
@@ -128,29 +128,10 @@ class JobForm extends ContentEntityForm {
    */
   protected function actions(array $form, FormStateInterface $form_state) {
     $actions = parent::actions($form, $form_state);
-    $actions['submit']['#value'] = $this->t('Save & Next');
-    $actions['submit']['#submit'][] = '::submitNextStep';
+    $this->flowManager->actions($actions, $form, $form_state, $this->steps, $this->entity);
 
-    if (isset($this->workflow)) {
+    if ($this->flowManager->getActiveWorkflow()) {
       unset($actions['delete']);
-    }
-
-    $actions['cancel'] = [
-      '#type' => 'link',
-      '#title' => $this->t('Discard changes'),
-      '#attributes' => [
-        'class' => ['btn', 'btn-outline-secondary'],
-      ],
-    ];
-    if ($this->getRequest()->query->has('destination')) {
-      $actions['cancel']['#url'] = Url::fromUserInput($this->getRequest()->query->get('destination'));
-    }
-    elseif ($this->entity->isNew()) {
-      $actions['cancel']['#title'] = $this->t('Cancel');
-      $actions['cancel']['#url'] = Url::fromRoute('view.contacts_jobs_list.listings');
-    }
-    else {
-      $actions['cancel']['#url'] = $this->entity->toUrl();
     }
 
     return $actions;
@@ -160,20 +141,18 @@ class JobForm extends ContentEntityForm {
    * {@inheritdoc}
    */
   public function save(array $form, FormStateInterface $form_state) {
-    parent::save($form, $form_state);
+    // Store the saved job on the form state for the flow manager submission
+    // handlers.
+    $result = parent::save($form, $form_state);
+    $form_state->set('job', $this->entity);
 
-    $job = $this->entity;
-
-    if (!$job->get('publish_start')->isEmpty()) {
-      $this->messenger()->addMessage($this->t('Your changes to %job have been saved.', ['%job' => $job->label()]));
-    }
-    else {
-      $this->messenger()->addMessage($this->t('Thank you for posting your job vacancy %job.', [
-        '%job' => $job->label(),
-      ]));
+    // If we're not in an active workflow, we should set a message and redirect.
+    if (!$this->flowManager->getActiveWorkflow()) {
+      $this->messenger->addMessage($this->t('Your changes to %job have been saved.', ['%job' => $this->entity->label()]));
+      $form_state->setRedirect('entity.contacts_job.canonical', ['contacts_job' => $this->entity->id()]);
     }
 
-    $form_state->setRedirect('entity.contacts_job.canonical', ['contacts_job' => $job->id()]);
+    return $result;
   }
 
   /**

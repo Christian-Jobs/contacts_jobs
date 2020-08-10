@@ -10,3 +10,8 @@ services:
     arguments: ['@entity_type.manager']
     tags:
       - { name: event_subscriber }
+
+  contacts_jobs_commerce.job_posting_flow_subscriber:
+    class: Drupal\contacts_jobs_commerce\EventSubscriber\CommerceJobPostingFlowSubscriber
+    tags:
+      - { name: event_subscriber }

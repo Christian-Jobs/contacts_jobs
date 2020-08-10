@@ -3,6 +3,7 @@ contacts_jobs_commerce.contacts_job.payment:
   defaults:
     _form: 'Drupal\contacts_jobs_commerce\Form\PaymentDetailsForm'
     _title: 'Pay for you Job advert'
+    step: payment
   requirements:
     _entity_access: 'contacts_job.update'
   options:
@@ -15,6 +16,7 @@ contacts_jobs_commerce.contacts_job.payment_process:
   defaults:
     _form: 'Drupal\contacts_jobs_commerce\Form\PaymentProcessForm'
     _title: 'Pay for you Job advert'
+    step: payment
   requirements:
     _entity_access: 'contacts_job.update'
   options:
@@ -27,6 +29,7 @@ contacts_jobs_commerce.payment.return:
   defaults:
     _title: 'Payment return'
     _controller: '\Drupal\contacts_jobs_commerce\Controller\PaymentReturnController::return'
+    step: payment
   requirements:
     _access: 'TRUE'
   options:
@@ -39,6 +42,7 @@ contacts_jobs_commerce.payment.cancel:
   defaults:
     _title: 'Payment return'
     _controller: '\Drupal\contacts_jobs_commerce\Controller\PaymentReturnController::cancel'
+    step: payment
   requirements:
     _access: 'TRUE'
   options:
