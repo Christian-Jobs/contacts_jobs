@@ -5,15 +5,13 @@
  * Module for for Jobboard Dashboard.
  */
 
-use Drupal\Core\Access\AccessResult;
 use Drupal\Core\Entity\Display\EntityViewDisplayInterface;
 use Drupal\Core\Entity\EntityInterface;
-use Drupal\Core\Session\AccountInterface;
+use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\profile\Entity\ProfileInterface;
-use Drupal\user\UserInterface;
-use Drupal\Core\Form\FormStateInterface;
 use Drupal\user\Entity\User;
+use Drupal\user\UserInterface;
 
 /**
  * Implements hook_contacts_user_dashboard_local_tasks_allowed_alter().
@@ -233,62 +231,6 @@ function contacts_jobs_dashboard_field_widget_form_alter(&$element, FormStateInt
   if (get_class($context['widget']) === 'Drupal\datetime\Plugin\Field\FieldWidget\DateTimeDatelistWidget') {
     $element['value']['#date_year_range'] = date('Y') . ':1900';
   }
-}
-
-/**
- * Implements hook_ENTITY_TYPE_access() for user.
- *
- * @todo Move this into the appropriate contacts module.
- */
-function contacts_jobs_dashboard_user_access(AccountInterface $user, $operation, AccountInterface $account) {
-  if (in_array($operation, ['view', 'update_group', 'manage_group', 'dashboard'])) {
-    if ($operation == 'manage_group') {
-      $permission = 'manage organisation';
-    }
-    else {
-      $permission = 'edit organisation';
-    }
-
-    /* @var \Drupal\group\Entity\GroupInterface $group */
-    $group = $user->get('group')->entity;
-
-    // Check for membership.
-    $existing = $group && !$group->isNew() ? $group->getContentByEntityId('group_membership', $account->id()) : [];
-    if (!$existing) {
-      return AccessResult::neutral();
-    }
-
-    /* @var \Drupal\group\Entity\GroupContentInterface $membership */
-    $membership = reset($existing);
-
-    // Check group role/permission.
-    foreach ($membership->get('group_roles')->referencedEntities() as $role) {
-      /* @var \Drupal\group\Entity\GroupRoleInterface $role */
-      if ($role->hasPermission($permission)) {
-        return AccessResult::allowed();
-      }
-    }
-  }
-
-  return AccessResult::neutral();
-}
-
-/**
- * Implements hook_ENTITY_TYPE_access() for profile.
- *
- * @todo Move this into the appropriate contacts module.
- */
-function contacts_jobs_dashboard_profile_access(ProfileInterface $profile, $operation, AccountInterface $account) {
-  if ($profile->bundle() !== 'crm_org') {
-    return AccessResult::neutral();
-  }
-
-  if ($operation == 'update') {
-    $user = $profile->getOwner();
-    return contacts_jobs_dashboard_user_access($user, 'update_group', $account);
-  }
-
-  return AccessResult::neutral();
 }
 
 /**
