@@ -39,8 +39,12 @@ class SalaryMinimal extends SalaryDefault {
       if (\Drupal::moduleHandler()->moduleExists('commerce_price')) {
         /** @var \CommerceGuys\Intl\Formatter\CurrencyFormatterInterface $currency_formatter */
         $currency_formatter = \Drupal::service('commerce_price.currency_formatter');
-        $min_formatted = $currency_formatter->format($item->min ?: '0', $item->currency_code);
-        $max_formatted = $currency_formatter->format($item->max ?: '0', $item->currency_code);
+        $options = [
+          'minimum_fraction_digits' => 0,
+          'rounding_mode' => PHP_ROUND_HALF_UP,
+        ];
+        $min_formatted = $currency_formatter->format($item->min ?: '0', $item->currency_code, $options);
+        $max_formatted = $currency_formatter->format($item->max ?: '0', $item->currency_code, $options);
       }
 
       if ($item->min == '0') {
