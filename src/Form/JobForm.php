@@ -15,12 +15,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  */
 class JobForm extends ContentEntityForm {
 
-  /**
-   * The job posting flow manager.
-   *
-   * @var \Drupal\contacts_jobs\JobPostingFlowManager
-   */
-  protected $flowManager;
+  use JobPostingFlowFormTrait;
 
   /**
    * The current user.
@@ -28,13 +23,6 @@ class JobForm extends ContentEntityForm {
    * @var \Drupal\Core\Session\AccountProxyInterface
    */
   protected $currentUser;
-
-  /**
-   * The steps.
-   *
-   * @var \Drupal\contacts_jobs\JobPostingSteps
-   */
-  protected $steps;
 
   /**
    * {@inheritdoc}
@@ -51,12 +39,17 @@ class JobForm extends ContentEntityForm {
   /**
    * {@inheritdoc}
    */
-  public function form(array $form, FormStateInterface $form_state) {
-    $this->steps = $this->flowManager->getSteps($this->entity);
-    if ($this->steps) {
-      $form['_progress'] = $this->flowManager->buildProgress($this->steps);
+  public function buildForm(array $form, FormStateInterface $form_state) {
+    if ($redirect = $this->buildSteps($form, $this->entity)) {
+      return $redirect;
     }
+    return parent::buildForm($form, $form_state);
+  }
 
+  /**
+   * {@inheritdoc}
+   */
+  public function form(array $form, FormStateInterface $form_state) {
     $form = parent::form($form, $form_state);
 
     /* @var \Drupal\contacts_jobs\Entity\Job $job */

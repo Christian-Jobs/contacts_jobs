@@ -7,6 +7,7 @@ use Drupal\commerce_payment\Plugin\Commerce\PaymentGateway\SupportsStoredPayment
 use Drupal\Component\Render\FormattableMarkup;
 use Drupal\Component\Utility\NestedArray;
 use Drupal\contacts_jobs\Entity\JobInterface;
+use Drupal\contacts_jobs\Form\JobPostingFlowFormTrait;
 use Drupal\contacts_jobs_commerce\Event\JobProductVariationEvent;
 use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
@@ -20,6 +21,8 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  * @ingroup contacts_jobs
  */
 class PaymentDetailsForm extends FormBase {
+
+  use JobPostingFlowFormTrait;
 
   /**
    * The job we are editing the employer for.
@@ -78,20 +81,6 @@ class PaymentDetailsForm extends FormBase {
   protected $order;
 
   /**
-   * The job posting flow manager.
-   *
-   * @var \Drupal\contacts_jobs\JobPostingFlowManager
-   */
-  protected $flowManager;
-
-  /**
-   * The steps.
-   *
-   * @var \Drupal\contacts_jobs\JobPostingSteps
-   */
-  protected $steps;
-
-  /**
    * {@inheritdoc}
    */
   public static function create(ContainerInterface $container) {
@@ -144,8 +133,9 @@ class PaymentDetailsForm extends FormBase {
     }
     $this->job = $contacts_job;
 
-    $this->steps = $this->flowManager->getSteps($this->job);
-    $form['_progress'] = $this->flowManager->buildProgress($this->steps);
+    if ($redirect = $this->buildSteps($form, $this->job)) {
+      return $redirect;
+    }
 
     $this->getOrderForJob($contacts_job);
     if (!$this->order) {

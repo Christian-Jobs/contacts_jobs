@@ -27,6 +27,13 @@ class JobPostingFlowEvent extends Event {
   protected $workflow;
 
   /**
+   * The active step, if any.
+   *
+   * @var string|null
+   */
+  protected $activeStep;
+
+  /**
    * The job, or NULL if we don't have one yet.
    *
    * @var \Drupal\contacts_jobs\Entity\JobInterface|null
@@ -52,6 +59,8 @@ class JobPostingFlowEvent extends Event {
    *
    * @param string $workflow
    *   The workflow we are using.
+   * @param string|null $active_step
+   *   The currently active step, if any.
    * @param \Drupal\contacts_jobs\Entity\JobInterface|null $job
    *   The job, or NULL if we don't have one yet.
    * @param \Drupal\user\UserInterface|null $organisation
@@ -61,8 +70,9 @@ class JobPostingFlowEvent extends Event {
    *   Thrown if a job with an organisation and an organisation are given but do
    *   not match or the organisation does not have the organisation role.
    */
-  public function __construct(string $workflow, ?JobInterface $job, ?UserInterface $organisation) {
+  public function __construct(string $workflow, ?string $active_step, ?JobInterface $job, ?UserInterface $organisation) {
     $this->workflow = $workflow;
+    $this->activeStep = $active_step;
     $this->job = $job;
     if ($organisation) {
       $this->organisation = $organisation;
@@ -106,6 +116,26 @@ class JobPostingFlowEvent extends Event {
   }
 
   /**
+   * Get active step, if any.
+   *
+   * @return string|null
+   *   The active step.
+   */
+  public function getActiveStep(): ?string {
+    return $this->activeStep;
+  }
+
+  /**
+   * Get the job, if we know.
+   *
+   * @return \Drupal\contacts_jobs\Entity\JobInterface|null
+   *   The job entity.
+   */
+  public function getJob(): ?JobInterface {
+    return $this->job;
+  }
+
+  /**
    * Get the organisation the job is for, if we know.
    *
    * @return \Drupal\user\UserInterface|null
@@ -130,6 +160,9 @@ class JobPostingFlowEvent extends Event {
   public function setOrganisation(UserInterface $organisation) {
     $this->organisation = $organisation;
     $this->validateOrganisation();
+    if ($this->job) {
+      $this->job->set('organisation', $organisation);
+    }
     return $this;
   }
 

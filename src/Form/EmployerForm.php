@@ -12,6 +12,8 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  */
 class EmployerForm extends ContentEntityForm {
 
+  use JobPostingFlowFormTrait;
+
   /**
    * The job we are editing the employer for.
    *
@@ -78,10 +80,17 @@ class EmployerForm extends ContentEntityForm {
   /**
    * {@inheritdoc}
    */
-  public function form(array $form, FormStateInterface $form_state) {
-    $this->steps = $this->flowManager->getSteps($this->job);
-    $form['_progress'] = $this->flowManager->buildProgress($this->steps);
+  public function buildForm(array $form, FormStateInterface $form_state) {
+    if ($redirect = $this->buildSteps($form, $this->job)) {
+      return $redirect;
+    }
+    return parent::buildForm($form, $form_state);
+  }
 
+  /**
+   * {@inheritdoc}
+   */
+  public function form(array $form, FormStateInterface $form_state) {
     $form = parent::form($form, $form_state);
 
     // Ensure the employer name is required.

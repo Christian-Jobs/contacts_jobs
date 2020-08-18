@@ -120,13 +120,17 @@ class JobPostingFlowManager {
    *
    * @return \Drupal\contacts_jobs\JobPostingSteps|null
    *   The steps and their metadata or NULL if there is no workflow.
+   *
+   * @throws \Drupal\contacts_jobs\InvalidWorkflowException
+   *   Thrown if the workflow is invalid. Forms should handle this and redirect
+   *   as appropriate.
    */
   public function getSteps(?JobInterface $job = NULL, ?UserInterface $organisation = NULL): ?JobPostingSteps {
     $workflow = $this->getActiveWorkflow();
     if (!$workflow) {
       return NULL;
     }
-    $event = new JobPostingFlowEvent($workflow, $job, $organisation);
+    $event = new JobPostingFlowEvent($workflow, $this->getActiveStep(), $job, $organisation);
 
     // Set up the default steps.
     if ($workflow === 'post') {
