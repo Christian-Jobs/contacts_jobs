@@ -4,3 +4,20 @@
  * @file
  * Primary module hooks for contacts_jobs_commerce module.
  */
+
+use Drupal\contacts_jobs_commerce\FieldHelper;
+use Drupal\Core\Entity\EntityTypeInterface;
+
+/**
+ * Implements hook_entity_field_storage_info().
+ */
+function contacts_jobs_commerce_entity_field_storage_info(EntityTypeInterface $entity_type) {
+  return FieldHelper::getFieldStorageDefinitions($entity_type->id());
+}
+
+/**
+ * Implements hook_entity_bundle_field_info().
+ */
+function contacts_jobs_commerce_entity_bundle_field_info(EntityTypeInterface $entity_type, string $bundle, array $base_field_definitions) {
+  return FieldHelper::getBundleFieldDefinitions($entity_type->id(), $bundle);
+}

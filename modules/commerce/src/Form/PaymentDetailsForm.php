@@ -74,6 +74,13 @@ class PaymentDetailsForm extends FormBase {
   protected $config;
 
   /**
+   * The current user.
+   *
+   * @var \Drupal\Core\Session\AccountProxyInterface
+   */
+  protected $currentUser;
+
+  /**
    * The order.
    *
    * @var \Drupal\commerce_order\Entity\OrderInterface
@@ -93,6 +100,7 @@ class PaymentDetailsForm extends FormBase {
     $form->eventDispatcher = $container->get('event_dispatcher');
     $form->config = $container->get('config.factory')->get('contacts_jobs_commerce.settings');
     $form->flowManager = $container->get('contacts_jobs.job_posting_flow_manager');
+    $form->currentUser = $container->get('current_user');
     return $form;
   }
 
@@ -425,13 +433,12 @@ class PaymentDetailsForm extends FormBase {
         return;
       }
 
-      /** @var \Drupal\commerce_order\Entity\OrderInterface $this->order */
       $this->order = $storage->create([
         'type' => 'contacts_job',
         'store_id' => $this->getStoreId(),
         'contacts_job' => $job->id(),
         'state' => 'draft',
-        'uid' => $this->currentUser()->id(),
+        'uid' => $job->get('organisation')->target_id,
       ]);
       $this->order->save();
 
@@ -452,6 +459,10 @@ class PaymentDetailsForm extends FormBase {
       $this->order->addItem($order_item);
       $this->order->save();
     }
+
+    // Ensure the current user is set correctly as it could have been created
+    // and abandoned by another user.
+    $this->order->set('cj_placed_by', $this->currentUser->id());
   }
 
   /**
