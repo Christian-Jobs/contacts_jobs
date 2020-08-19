@@ -127,6 +127,7 @@ class PaymentDetailsForm extends FormBase {
    */
   public function buildForm(array $form, FormStateInterface $form_state, JobInterface $contacts_job = NULL, RouteMatchInterface $route_match = NULL) {
     $form['#id'] = 'job-payment-form';
+    $form['#parents'] = [];
 
     if (!$contacts_job) {
       throw new InvalidArgumentException('Job is required for the payment form.');
@@ -255,7 +256,7 @@ class PaymentDetailsForm extends FormBase {
       'payment_gateway' => $payment_option->getPaymentGatewayId(),
       'uid' => $this->order->getCustomerId(),
       'billing_profile' => $this->order->getBillingProfile(),
-      'reusable' => $this->configuration['payment_methods_always_save'],
+      'reusable' => FALSE,
     ]);
     $inline_form = $this->inlineFormManager->createInstance('payment_gateway_form', [
       'operation' => 'add-payment-method',
@@ -264,9 +265,9 @@ class PaymentDetailsForm extends FormBase {
     $form['add_payment_method'] = [
       '#parents' => array_merge($form['#parents'], ['add_payment_method']),
       '#inline_form' => $inline_form,
-      '#allow_reusable' => $this->configuration['payment_methods_reusable'],
-      '#always_save' => $this->configuration['payment_methods_always_save'],
-      '#free_orders' => $this->configuration['payment_methods_free_orders'],
+      '#allow_reusable' => TRUE,
+      '#always_save' => FALSE,
+      '#free_orders' => TRUE,
     ];
     $form['add_payment_method'] = $inline_form->buildInlineForm($form['add_payment_method'], $form_state);
 
