@@ -43,8 +43,8 @@ class SalaryMinimal extends SalaryDefault {
           'minimum_fraction_digits' => 0,
           'rounding_mode' => PHP_ROUND_HALF_UP,
         ];
-        $min_formatted = $currency_formatter->format($item->min ?: '0', $item->currency_code, $options);
-        $max_formatted = $currency_formatter->format($item->max ?: '0', $item->currency_code, $options);
+        $min_formatted = str_replace(',000', 'K', $currency_formatter->format($item->min ?: '0', $item->currency_code, $options));
+        $max_formatted = str_replace(',000', 'K', $currency_formatter->format($item->max ?: '0', $item->currency_code, $options));
       }
 
       if ($item->min == '0') {

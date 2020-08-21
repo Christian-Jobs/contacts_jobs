@@ -26,6 +26,9 @@ class NewRecruiterOrgForm extends AddOrgForm {
   public function buildForm(array $form, FormStateInterface $form_state) {
     $form = parent::buildForm($form, $form_state);
 
+    // Remove mail from parent implementation.
+    unset($form['mail']);
+
     // Hide the whole form if the user has selected "Yes" to the question
     // "Is your organisation already registered with us?"
     // (see ExistingRecruiterOrgForm).
@@ -54,7 +57,6 @@ class NewRecruiterOrgForm extends AddOrgForm {
       'description_summary' => [],
       'description' => [],
       'headquarters' => ['type' => 'inline_entity_form_simple'],
-      'places' => ['type' => 'inline_entity_form_simple'],
     ];
   }
 
@@ -72,15 +74,20 @@ class NewRecruiterOrgForm extends AddOrgForm {
     $user = $this->entityTypeManager->getStorage('user')
       ->load($this->currentUser()->id());
 
-    // Save the group and add the current user as a recruiter.
+    // Save the group and add the current user as a group admin.
     $group->save();
-    $group->addMember($user, ['group_roles' => 'contacts_org-recruiter']);
+    $group->addMember($user, [
+      'group_roles' => [
+        'contacts_org-admin',
+        'contacts_org-recruiter',
+      ],
+    ]);
 
     // Show a message and redirect to the recruiter's dashboard.
     $this->messenger()
       ->addMessage($this->t('Your organisation has been added.'));
 
-    $form_state->setRedirect('contacts_user_dashboard.summary', [
+    $form_state->setRedirect('contacts_jobs_subscriptions.manage', [
       'user' => $this->user->id(),
     ]);
   }
