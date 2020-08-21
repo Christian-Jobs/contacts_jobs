@@ -286,6 +286,20 @@ class DashboardController extends ControllerBase {
       '#value' => $this->t('This page is for managing the members of your team. You can invite new team members and adjust the roles of existing team members as well as accept or reject join requests.'),
     ];
 
+    $pending_members_view_block = \Drupal::service('plugin.manager.block')->createInstance('views_block:contacts_orgs_manage-pending_member_indivs');
+
+    $block_content = $pending_members_view_block->build();
+    $content['pending_members'] = [
+      '#theme' => 'block',
+      '#attributes' => [],
+      '#configuration' => $pending_members_view_block->getConfiguration(),
+      '#plugin_id' => $pending_members_view_block->getPluginId(),
+      '#base_plugin_id' => $pending_members_view_block->getBaseId(),
+      '#derivative_plugin_id' => $pending_members_view_block->getDerivativeId(),
+      '#weight' => $pending_members_view_block->getConfiguration()['weight'] ?? 0,
+      'content' => $block_content,
+    ];
+
     $members_view_block = \Drupal::service('plugin.manager.block')->createInstance('views_block:contacts_orgs_manage-member_indivs');
 
     $block_content = $members_view_block->build();
@@ -296,7 +310,7 @@ class DashboardController extends ControllerBase {
       '#plugin_id' => $members_view_block->getPluginId(),
       '#base_plugin_id' => $members_view_block->getBaseId(),
       '#derivative_plugin_id' => $members_view_block->getDerivativeId(),
-      '#weight' => $members_view_block->getConfiguration()['weight'] ?? 0,
+      '#weight' => $members_view_block->getConfiguration()['weight'] ?? 1,
       'content' => $block_content,
     ];
 
@@ -346,7 +360,7 @@ class DashboardController extends ControllerBase {
       '#plugin_id' => $members_form_block->getPluginId(),
       '#base_plugin_id' => $members_form_block->getBaseId(),
       '#derivative_plugin_id' => $members_form_block->getDerivativeId(),
-      '#weight' => $members_form_block->getConfiguration()['weight'] ?? 0,
+      '#weight' => $members_form_block->getConfiguration()['weight'] ?? 2,
       'content' => $block_content,
     ];
 

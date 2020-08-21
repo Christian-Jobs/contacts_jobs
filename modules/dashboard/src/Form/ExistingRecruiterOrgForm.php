@@ -137,7 +137,8 @@ class ExistingRecruiterOrgForm extends FormBase {
       $group->save();
     }
     // Calling addMember saves internally.
-    $group->addMember($user, ['group_roles' => 'contacts_org-recruiter']);
+    // Adding without any group roles as that will be handled by approval step.
+    $group->addMember($user);
 
     $this->messenger()->addMessage($this->t('Thank you for selecting your organisation.'));
 
