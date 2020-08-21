@@ -74,6 +74,13 @@ class PaymentDetailsForm extends FormBase {
   protected $config;
 
   /**
+   * The current user.
+   *
+   * @var \Drupal\Core\Session\AccountProxyInterface
+   */
+  protected $currentUser;
+
+  /**
    * The order.
    *
    * @var \Drupal\commerce_order\Entity\OrderInterface
@@ -93,6 +100,7 @@ class PaymentDetailsForm extends FormBase {
     $form->eventDispatcher = $container->get('event_dispatcher');
     $form->config = $container->get('config.factory')->get('contacts_jobs_commerce.settings');
     $form->flowManager = $container->get('contacts_jobs.job_posting_flow_manager');
+    $form->currentUser = $container->get('current_user');
     return $form;
   }
 
@@ -127,6 +135,7 @@ class PaymentDetailsForm extends FormBase {
    */
   public function buildForm(array $form, FormStateInterface $form_state, JobInterface $contacts_job = NULL, RouteMatchInterface $route_match = NULL) {
     $form['#id'] = 'job-payment-form';
+    $form['#parents'] = [];
 
     if (!$contacts_job) {
       throw new InvalidArgumentException('Job is required for the payment form.');
@@ -255,7 +264,7 @@ class PaymentDetailsForm extends FormBase {
       'payment_gateway' => $payment_option->getPaymentGatewayId(),
       'uid' => $this->order->getCustomerId(),
       'billing_profile' => $this->order->getBillingProfile(),
-      'reusable' => $this->configuration['payment_methods_always_save'],
+      'reusable' => FALSE,
     ]);
     $inline_form = $this->inlineFormManager->createInstance('payment_gateway_form', [
       'operation' => 'add-payment-method',
@@ -264,9 +273,9 @@ class PaymentDetailsForm extends FormBase {
     $form['add_payment_method'] = [
       '#parents' => array_merge($form['#parents'], ['add_payment_method']),
       '#inline_form' => $inline_form,
-      '#allow_reusable' => $this->configuration['payment_methods_reusable'],
-      '#always_save' => $this->configuration['payment_methods_always_save'],
-      '#free_orders' => $this->configuration['payment_methods_free_orders'],
+      '#allow_reusable' => TRUE,
+      '#always_save' => FALSE,
+      '#free_orders' => TRUE,
     ];
     $form['add_payment_method'] = $inline_form->buildInlineForm($form['add_payment_method'], $form_state);
 
@@ -424,13 +433,12 @@ class PaymentDetailsForm extends FormBase {
         return;
       }
 
-      /** @var \Drupal\commerce_order\Entity\OrderInterface $this->order */
       $this->order = $storage->create([
         'type' => 'contacts_job',
         'store_id' => $this->getStoreId(),
         'contacts_job' => $job->id(),
         'state' => 'draft',
-        'uid' => $this->currentUser()->id(),
+        'uid' => $job->get('organisation')->target_id,
       ]);
       $this->order->save();
 
@@ -451,6 +459,10 @@ class PaymentDetailsForm extends FormBase {
       $this->order->addItem($order_item);
       $this->order->save();
     }
+
+    // Ensure the current user is set correctly as it could have been created
+    // and abandoned by another user.
+    $this->order->set('cj_placed_by', $this->currentUser->id());
   }
 
   /**

@@ -1,0 +1,37 @@
+<?php
+
+/**
+ * @file
+ * Install and update hooks for Contacts Jobs Commerce.
+ */
+
+use Drupal\entity\BundleFieldDefinition;
+
+/**
+ * Add the placed by field to the job order bundle.
+ */
+function contacts_jobs_commerce_update_8001(&$sandbox) {
+  $definition = BundleFieldDefinition::create('entity_reference')
+    ->setName('cj_placed_by')
+    ->setTargetEntityTypeId('commerce_order')
+    ->setTargetBundle('contacts_job')
+    ->setLabel('Placed by')
+    ->setRequired(TRUE)
+    ->setDisplayConfigurable('form', FALSE)
+    ->setDisplayConfigurable('view', TRUE)
+    ->setSetting('target_type', 'user')
+    ->setSetting('handler', 'search_api')
+    ->setSetting('handler_settings', [
+      'index' => 'contacts_index',
+      'conditions' => [['roles', 'crm_indiv']],
+    ]);
+  \Drupal::entityDefinitionUpdateManager()
+    ->installFieldStorageDefinition(
+      $definition->getName(),
+      $definition->getTargetEntityTypeId(),
+      'contacts_jobs_commerce',
+      $definition
+    );
+  \Drupal::service('field_definition.listener')
+    ->onFieldDefinitionCreate($definition);
+}

@@ -6,7 +6,6 @@ use Drupal\commerce_order\Event\OrderEvent;
 use Drupal\commerce_order\Event\OrderEvents;
 use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
-use Drupal\state_machine\Event\WorkflowTransitionEvent;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
 /**
@@ -46,31 +45,12 @@ class OrderSubscriber implements EventSubscriberInterface {
    */
   public static function getSubscribedEvents() {
     return [
-      'commerce_order.place.pre_transition' => ['setOrderNumber', 50],
       OrderEvents::ORDER_PAID => 'onPaid',
     ];
   }
 
   /**
-   * Sets the order number to the order ID.
-   *
-   * Skipped if the order number has already been set.
-   *
-   * @param \Drupal\state_machine\Event\WorkflowTransitionEvent $event
-   *   The transition event.
-   */
-  public function setOrderNumber(WorkflowTransitionEvent $event) {
-    /** @var \Drupal\commerce_order\Entity\OrderInterface $order */
-    $order = $event->getEntity();
-    if ($order->bundle() == 'contacts_job' && !$order->getOrderNumber()) {
-      /** @var \Drupal\contacts_jobs\Entity\JobInterface $job */
-      $job = $order->get('contacts_job')->entity;
-      $order->setOrderNumber("JOB-{$job->id()}-{$order->id()}");
-    }
-  }
-
-  /**
-   * Increments an order flag each time the paid event gets dispatched.
+   * Set the publish start and end on the job upon payment.
    *
    * @param \Drupal\commerce_order\Event\OrderEvent $event
    *   The event.
