@@ -8,6 +8,7 @@
 use Drupal\Core\Entity\Display\EntityViewDisplayInterface;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\profile\Entity\ProfileInterface;
 use Drupal\user\Entity\User;
@@ -270,4 +271,12 @@ function _contacts_jobs_dashboard_register_submit(array &$form, FormStateInterfa
       $form_state->setRedirect('contacts_jobs_dashboard.recruiter_organisation');
     }
   }
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_access() for commerce_order.
+ */
+function contacts_jobs_dashboard_commerce_order_access(EntityInterface $entity, $operation, AccountInterface $account) {
+  return \Drupal::service('contacts_jobs_dashboard.order_access_subscriber')
+    ->hookAccess($entity, $operation, $account);
 }

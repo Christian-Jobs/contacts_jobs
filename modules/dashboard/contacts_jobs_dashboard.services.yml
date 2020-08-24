@@ -3,3 +3,9 @@ services:
     class: Drupal\contacts_jobs_dashboard\Access\RoleAccessCheck
     tags:
       - { name: access_check, applies_to: _dashboard_role }
+
+  contacts_jobs_dashboard.order_access_subscriber:
+    class: Drupal\contacts_jobs_dashboard\EventSubscriber\OrderAccessSubscriber
+    arguments: ['@entity_type.manager']
+    tags:
+      - { name: event_subscriber }
