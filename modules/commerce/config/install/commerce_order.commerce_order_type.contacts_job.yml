@@ -5,7 +5,7 @@ dependencies: {  }
 label: 'Job Posting'
 id: contacts_job
 workflow: order_default
-numberPattern: contacts_job_post
+numberPattern: contacts_jobs_post
 refresh_mode: customer
 refresh_frequency: 300
 sendReceipt: true
