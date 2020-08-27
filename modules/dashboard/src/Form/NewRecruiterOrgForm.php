@@ -26,6 +26,11 @@ class NewRecruiterOrgForm extends AddOrgForm {
   public function buildForm(array $form, FormStateInterface $form_state) {
     $form = parent::buildForm($form, $form_state);
 
+    $form['already_registered'] = [
+      '#type' => 'hidden',
+      '#value' => 0,
+    ];
+
     // Remove mail from parent implementation.
     unset($form['mail']);
 

@@ -49,6 +49,7 @@ class ExistingRecruiterOrgForm extends FormBase {
         1 => $this->t('Yes'),
         0 => $this->t('No'),
       ],
+      '#default_value' => $form_state->getUserInput()['already_registered'] ?? NULL,
     ];
 
     // The search field and buttons on this form are only visible/required
