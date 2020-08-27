@@ -54,11 +54,13 @@ class NewRecruiterOrgForm extends AddOrgForm {
    * {@inheritdoc}
    */
   protected function getProfileFields(array $field_definitions): array {
+    $field_definitions['fmcg_currency_code']->setRequired(TRUE);
     return parent::getProfileFields($field_definitions) + [
       'legal_name' => [],
       'org_image' => [],
       'website' => [],
       'crm_phone' => [],
+      'fmcg_currency_code' => ['type' => 'options_select'],
       'description_summary' => [],
       'description' => [],
       'headquarters' => ['type' => 'inline_entity_form_simple'],
