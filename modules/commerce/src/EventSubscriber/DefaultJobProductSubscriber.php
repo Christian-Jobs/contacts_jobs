@@ -31,7 +31,7 @@ class DefaultJobProductSubscriber implements EventSubscriberInterface {
   /**
    * Get the job posting, if there is only a single product.
    *
-   * @param \Drupal\contacts_jobs\Event\JobProductVariationEvent $event
+   * @param \Drupal\contacts_jobs_commerce\Event\JobProductVariationEvent $event
    *   The job product variation event.
    */
   public function getOnlyJob(JobProductVariationEvent $event) {
@@ -42,7 +42,7 @@ class DefaultJobProductSubscriber implements EventSubscriberInterface {
       ->execute();
 
     if (count($ids) === 1) {
-      $event->allowPostTypes($ids);
+      $event->allowProducts($ids);
     }
   }
 

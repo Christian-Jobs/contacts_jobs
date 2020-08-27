@@ -5,27 +5,17 @@ namespace Drupal\contacts_jobs_commerce\Event;
 use Drupal\commerce_product\Entity\ProductVariationInterface;
 use Drupal\contacts_jobs\Entity\JobInterface;
 use Drupal\Core\Entity\ContentEntityStorageInterface;
-use Symfony\Component\EventDispatcher\Event;
+use const E_USER_DEPRECATED;
 
 /**
  * Event class for determining the product variation to use for the posting.
  */
-class JobProductVariationEvent extends Event {
+class JobProductVariationEvent extends ProductVariationEventBase {
 
   /**
    * The event name.
    */
   const NAME = 'contacts_jobs_commerce_get_product_variation';
-
-  /**
-   * Indicates that the specified variation suffix is preferred.
-   */
-  const VARIATION_PREFERRED = 'preferred';
-
-  /**
-   * Indicates the specified variation suffix is required.
-   */
-  const VARIATION_REQUIRED = 'required';
 
   /**
    * The workflow used.
@@ -42,41 +32,6 @@ class JobProductVariationEvent extends Event {
   protected $job;
 
   /**
-   * Products that are allowed.
-   *
-   * @var int[]
-   */
-  protected $allowedProductIds = [];
-
-  /**
-   * Products that are dis-allowed.
-   *
-   * @var int[]
-   */
-  protected $disallowedProductIds = [];
-
-  /**
-   * The variation SKU suffix.
-   *
-   * @var string
-   */
-  protected $variationSuffix;
-
-  /**
-   * The strength of the variation suffix requirement.
-   *
-   * @var string
-   */
-  protected $variationStrength = self::VARIATION_PREFERRED;
-
-  /**
-   * The product entity storage.
-   *
-   * @var \Drupal\Core\Entity\ContentEntityStorageInterface
-   */
-  protected $storage;
-
-  /**
    * Construct the event.
    *
    * @param \Drupal\contacts_jobs\Entity\JobInterface $job
@@ -85,12 +40,13 @@ class JobProductVariationEvent extends Event {
    *   The workflow we are using.
    * @param \Drupal\Core\Entity\ContentEntityStorageInterface $storage
    *   The product entity storage handler.
+   * @param string|null $currency_code
+   *   The currency code we are interested in.
    */
-  public function __construct(JobInterface $job, string $workflow, ContentEntityStorageInterface $storage) {
+  public function __construct(JobInterface $job, string $workflow, ContentEntityStorageInterface $storage, ?string $currency_code = NULL) {
+    parent::__construct($storage, $workflow, $currency_code);
     $this->job = $job;
     $this->workflow = $workflow;
-    $this->variationSuffix = "-{$workflow}";
-    $this->storage = $storage;
   }
 
   /**
@@ -113,51 +69,10 @@ class JobProductVariationEvent extends Event {
     return $this->job;
   }
 
-  /**
-   * Get the variation suffix.
-   *
-   * @return string
-   *   The variation suffix.
-   */
-  public function getVariationSuffix(): string {
-    return $this->variationSuffix;
-  }
-
-  /**
-   * Set the variation suffix.
-   *
-   * @param string|null $variationSuffix
-   *   The variation suffix or NULL for none.
-   *
-   * @return $this
-   */
-  public function setVariationSuffix(?string $variationSuffix) {
-    $this->variationSuffix = $variationSuffix;
-    return $this;
-  }
-
-  /**
-   * Get the strength of the variation suffix.
-   *
-   * @return string
-   *   One of the self::VARIATION_* constants.
-   */
-  public function getVariationStrength(): string {
-    return $this->variationStrength;
-  }
-
-  /**
-   * Set the strength of the variation suffix.
-   *
-   * @param string $variationStrength
-   *   One of the self::VARIATION_* constants.
-   *
-   * @return $this
-   */
-  public function setVariationStrength(string $variationStrength) {
-    $this->variationStrength = $variationStrength;
-    return $this;
-  }
+  // phpcs:disable Drupal.Commenting.Deprecated.IncorrectTextLayout
+  // phpcs:disable Drupal.Commenting.Deprecated.DeprecatedMissingSeeTag
+  // phpcs:disable Drupal.Commenting.Deprecated.DeprecatedWrongSeeUrlFormat
+  // phpcs:disable Drupal.Semantics.FunctionTriggerError.TriggerErrorTextLayoutStrict
 
   /**
    * Allowed post types.
@@ -168,52 +83,32 @@ class JobProductVariationEvent extends Event {
    *   Whether to override a previous dis-allowance. Defaults to FALSE.
    *
    * @return $this
+   *
+   * @deprecated Instead, you should use
+   *   JobProductVariationEvent::allowProducts().
    */
   public function allowPostTypes(array $product_ids, bool $override_disallowed = FALSE) {
-    // Clear from dis-allowed if overriding.
-    if ($override_disallowed) {
-      $this->disallowedProductIds = array_diff($this->disallowedProductIds, $product_ids);
-    }
-    // Otherwise, remove disallowed items.
-    else {
-      $product_ids = array_diff($product_ids, $this->disallowedProductIds);
-    }
-
-    if (!empty($product_ids)) {
-      // Remove anything that would cause a duplicate.
-      $product_ids = array_diff($product_ids, $this->allowedProductIds);
-
-      // Add in the remaining product IDs.
-      if (!empty($product_ids)) {
-        $this->allowedProductIds = array_merge($this->allowedProductIds, $product_ids);
-      }
-    }
-
-    return $this;
+    @trigger_error('JobProductVariationEvent::allowPostTypes() is deprecated. Instead, you should use JobProductVariationEvent::allowProducts().', E_USER_DEPRECATED);
+    return $this->allowProducts($product_ids, $override_disallowed);
   }
 
   /**
    * Dis-allow post types.
    *
    * @param int[] $product_ids
-   *   The product ID to di-allow.
+   *   The product IDs to dis-allow.
    *
    * @return $this
+   *
+   * @deprecated Instead, you should use
+   *   JobProductVariationEvent::disallowProducts().
    */
   public function disallowPostTypes(array $product_ids) {
-    // Remove anything that would cause a duplicate.
-    $product_ids = array_diff($product_ids, $this->disallowedProductIds);
-
-    if (!empty($product_ids)) {
-      // Add in the remaining product IDs.
-      $this->disallowedProductIds = array_merge($this->disallowedProductIds, $product_ids);
-
-      // Clean up the allowed list.
-      $this->allowedProductIds = array_diff($this->allowedProductIds, $this->disallowedProductIds);
-    }
-
-    return $this;
+    @trigger_error('JobProductVariationEvent::disallowPostTypes() is deprecated. Instead, you should use JobProductVariationEvent::disallowProducts().', E_USER_DEPRECATED);
+    return $this->disallowProducts($product_ids);
   }
+
+  // phpcs:enable
 
   /**
    * Get the product variation to use.
@@ -222,33 +117,18 @@ class JobProductVariationEvent extends Event {
    *   The variation, or NULL if there is nothing suitable.
    */
   public function getProductVariation(): ?ProductVariationInterface {
-    /** @var \Drupal\commerce_product\Entity\ProductInterface[] $products */
-    $products = $this->storage->loadMultiple($this->allowedProductIds);
-    $suffix_length = strlen($this->variationSuffix);
+    $variations = $this->getProductVariations();
+    return reset($variations) ?: NULL;
+  }
 
-    // Loop over the allowed products.
-    foreach ($products as $product) {
-      // If we have no variation suffix, simply take the default.
-      if (!$suffix_length) {
-        return $product->getDefaultVariation();
-      }
-
-      // Check if this has the desired variation and, if so, return it.
-      $variations = $product->getVariations();
-      foreach ($variations as $variation) {
-        if (substr($variation->getSku(), -$suffix_length) == $this->variationSuffix) {
-          return $variation;
-        }
-      }
-
-      // If we are only preferring the variation, return the default.
-      if ($this->variationStrength === self::VARIATION_PREFERRED) {
-        return $product->getDefaultVariation();
-      }
+  /**
+   * {@inheritdoc}
+   */
+  protected function filterVariation(ProductVariationInterface $variation, ?ProductVariationInterface &$variation_with_suffix): bool {
+    if ($variation->getProduct()->bundle() !== 'contacts_job_posting') {
+      return FALSE;
     }
-
-    // We haven't found a suitable product variation, so return NULL.
-    return NULL;
+    return parent::filterVariation($variation, $variation_with_suffix);
   }
 
 }
