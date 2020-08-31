@@ -125,4 +125,4 @@ tracker_settings:
 options:
   index_directly: true
   cron_limit: 50
-server: null
+server: database_server
