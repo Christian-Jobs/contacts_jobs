@@ -2,8 +2,12 @@
 
 namespace Drupal\contacts_jobs_commerce\Form;
 
+use Drupal\commerce_payment\Entity\PaymentGatewayInterface;
 use Drupal\commerce_payment\PaymentOption;
+use Drupal\commerce_payment\Plugin\Commerce\PaymentGateway\SupportsCreatingPaymentMethodsInterface;
 use Drupal\commerce_payment\Plugin\Commerce\PaymentGateway\SupportsStoredPaymentMethodsInterface;
+use Drupal\commerce_stripe\ErrorHelper;
+use Drupal\commerce_stripe\Plugin\Commerce\PaymentGateway\StripeInterface;
 use Drupal\Component\Render\FormattableMarkup;
 use Drupal\Component\Utility\NestedArray;
 use Drupal\contacts_jobs\Entity\JobInterface;
@@ -12,7 +16,12 @@ use Drupal\contacts_jobs_commerce\Event\JobProductVariationEvent;
 use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Routing\RouteMatchInterface;
+use Drupal\user\UserInterface;
 use InvalidArgumentException;
+use Stripe\Customer;
+use Stripe\Exception\ApiErrorException;
+use Stripe\PaymentIntent;
+use Stripe\PaymentMethod;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
@@ -233,6 +242,7 @@ class PaymentDetailsForm extends FormBase {
     $form['actions']['submit'] = [
       '#type' => 'submit',
       '#value' => $this->t('Make payment'),
+      '#button_type' => 'primary',
     ];
 
     return $form;
@@ -253,9 +263,40 @@ class PaymentDetailsForm extends FormBase {
    */
   protected function buildPaymentMethodForm(array $form, FormStateInterface $form_state, PaymentOption $payment_option) {
     if ($payment_option->getPaymentMethodId() && !$payment_option->getPaymentMethodTypeId()) {
+      /** @var \Drupal\commerce_payment\Entity\PaymentMethodInterface $payment_method */
+      $payment_method = $this->entityTypeManager
+        ->getStorage('commerce_payment_method')
+        ->load($payment_option->getPaymentMethodId());
+
+      $gateway = $payment_method->getPaymentGateway();
+      $gateway_plugin = $gateway->getPlugin();
+      if ($gateway_plugin instanceof StripeInterface) {
+        // Get or set up a payment intent to be validated.
+        if ($intent_id = $this->order->getData('stripe_intent')) {
+          $intent = PaymentIntent::retrieve($intent_id);
+        }
+
+        if (empty($intent) || $payment_method->getRemoteId() !== $intent->payment_method) {
+          $this->order->set('payment_method', $payment_method);
+          $intent = $gateway_plugin->createPaymentIntent($this->order, FALSE);
+        }
+        $form['#attached']['library'][] = 'commerce_stripe/stripe';
+        $form['#attached']['library'][] = 'commerce_stripe/checkout_review';
+        $form['#attached']['drupalSettings']['commerceStripe'] = [
+          'publishableKey' => $gateway_plugin->getPublishableKey(),
+          'clientSecret' => $intent->client_secret,
+          'buttonId' => 'edit-submit',
+          'orderId' => $this->order->id(),
+          'paymentMethod' => $intent->payment_method,
+        ];
+      }
+
       // Editing payment methods at checkout is not supported.
       return $form;
     }
+
+    // Clear the stripe button ID as the form and review js clash.
+    $form['#attached']['drupalSettings']['commerceStripe']['buttonId'] = NULL;
 
     /** @var \Drupal\commerce_payment\PaymentMethodStorageInterface $payment_method_storage */
     $payment_method_storage = $this->entityTypeManager->getStorage('commerce_payment_method');
@@ -278,6 +319,39 @@ class PaymentDetailsForm extends FormBase {
       '#free_orders' => TRUE,
     ];
     $form['add_payment_method'] = $inline_form->buildInlineForm($form['add_payment_method'], $form_state);
+
+    /** @var \Drupal\commerce_payment\Entity\PaymentGatewayInterface $gateway */
+    $gateway = $this->entityTypeManager
+      ->getStorage('commerce_payment_gateway')
+      ->load($payment_option->getPaymentGatewayId());
+    $gateway_plugin = $gateway->getPlugin();
+    if ($gateway_plugin instanceof StripeInterface) {
+      try {
+        if ($intent_id = $this->order->getData('stripe_intent')) {
+          $intent = PaymentIntent::retrieve($intent_id);
+        }
+        else {
+          $amount = $this->order->getBalance();
+          $intent_array = [
+            'amount' => $gateway_plugin->toMinorUnits($amount),
+            'currency' => $amount->getCurrencyCode(),
+            'payment_method_types' => ['card'],
+            'metadata' => [
+              'order_id' => $this->order->id(),
+              'store_id' => $this->order->getStoreId(),
+            ],
+            'capture_method' => 'manual',
+            'customer' => $this->getRemoteCustomerId($this->order->getCustomer(), $gateway),
+          ];
+          $intent = PaymentIntent::create($intent_array);
+          $this->order->setData('stripe_intent', $intent->id)->save();
+        }
+        $form['add_payment_method']['payment_details']['#attached']['drupalSettings']['commerceStripe']['clientSecret'] = $intent->client_secret;
+      }
+      catch (ApiErrorException $e) {
+        ErrorHelper::handleException($e);
+      }
+    }
 
     return $form;
   }
@@ -366,7 +440,47 @@ class PaymentDetailsForm extends FormBase {
       return;
     }
 
-    if ($payment_gateway->getPlugin() instanceof SupportsStoredPaymentMethodsInterface) {
+    $payment_gateway_plugin = $payment_gateway->getPlugin();
+    if ($payment_gateway_plugin instanceof SupportsCreatingPaymentMethodsInterface) {
+      if (!empty($selected_option->getPaymentMethodTypeId())) {
+        /** @var \Drupal\commerce\Plugin\Commerce\InlineForm\EntityInlineFormInterface $inline_form */
+        $inline_form = $form['add_payment_method']['#inline_form'];
+        // The payment method was just created.
+        $payment_method = $inline_form->getEntity();
+
+        if ($payment_gateway_plugin instanceof StripeInterface) {
+          $method = PaymentMethod::retrieve($payment_method->getRemoteId());
+          $method->attach(['customer' => $this->getRemoteCustomerId($this->order->getCustomer(), $payment_gateway)]);
+        }
+      }
+      else {
+        /** @var \Drupal\commerce_payment\PaymentMethodStorageInterface $payment_method_storage */
+        $payment_method_storage = $this->entityTypeManager->getStorage('commerce_payment_method');
+        $payment_method = $payment_method_storage->load($selected_option->getPaymentMethodId());
+      }
+
+      /** @var \Drupal\commerce_payment\Entity\PaymentMethodInterface $payment_method */
+      $this->order->set('payment_gateway', $payment_method->getPaymentGateway());
+      $this->order->set('payment_method', $payment_method);
+      // Copy the billing information to the order.
+      $payment_method_profile = $payment_method->getBillingProfile();
+      if ($payment_method_profile) {
+        $billing_profile = $this->order->getBillingProfile();
+        if (!$billing_profile) {
+          $billing_profile = $this->entityTypeManager->getStorage('profile')->create([
+            'type' => 'customer',
+            'uid' => 0,
+          ]);
+        }
+        $billing_profile->populateFromProfile($payment_method_profile);
+        // The data field is not copied by default but needs to be.
+        // For example, both profiles need to have an address_book_profile_id.
+        $billing_profile->populateFromProfile($payment_method_profile, ['data']);
+        $billing_profile->save();
+        $this->order->setBillingProfile($billing_profile);
+      }
+    }
+    elseif ($payment_gateway_plugin instanceof SupportsStoredPaymentMethodsInterface) {
       if (!empty($selected_option->getPaymentMethodTypeId())) {
         /** @var \Drupal\commerce\Plugin\Commerce\InlineForm\EntityInlineFormInterface $inline_form */
         $inline_form = $form['add_payment_method']['#inline_form'];
@@ -485,6 +599,55 @@ class PaymentDetailsForm extends FormBase {
     }
 
     return NULL;
+  }
+
+  /**
+   * Gets the remote customer ID for the given user.
+   *
+   * The remote customer ID is specific to a payment gateway instance
+   * in the configured mode. This allows the gateway to skip test customers
+   * after the gateway has been switched to live mode.
+   *
+   * @param \Drupal\user\UserInterface $account
+   *   The user account.
+   * @param \Drupal\commerce_payment\Entity\PaymentGatewayInterface $gateway
+   *   The gateway entity.
+   *
+   * @return string
+   *   The remote customer ID, or NULL if none found.
+   */
+  protected function getRemoteCustomerId(UserInterface $account, PaymentGatewayInterface $gateway) {
+    $gateway_plugin = $gateway->getPlugin();
+    $remote_id = NULL;
+
+    if (!$account->isAnonymous()) {
+      $provider = $gateway->id() . '|' . $gateway_plugin->getMode();
+      /** @var \Drupal\commerce\Plugin\Field\FieldType\RemoteIdFieldItemListInterface $remote_ids */
+      $remote_ids = $account->get('commerce_remote_id');
+      $remote_id = $remote_ids->getByProvider($provider);
+      // Gateways used to key customer IDs by module name, migrate that data.
+      if (!$remote_id) {
+        $remote_id = $remote_ids->getByProvider($gateway_plugin->getPluginDefinition()['provider']);
+        if ($remote_id) {
+          $remote_ids->setByProvider($gateway_plugin->getPluginDefinition()['provider'], NULL);
+          $remote_ids->setByProvider($provider, $remote_id);
+          $account->save();
+        }
+        // If we haven't got a remote ID, create a customer.
+        elseif ($gateway_plugin instanceof StripeInterface) {
+          $email = $account->getEmail();
+          $customer = Customer::create([
+            'email' => $email,
+            'description' => $account->label(),
+          ]);
+          $remote_id = $customer->id;
+          $account->get('commerce_remote_id')->setByProvider($gateway->id() . '|' . $gateway_plugin->getMode(), $remote_id);
+          $account->save();
+        }
+      }
+    }
+
+    return $remote_id;
   }
 
 }

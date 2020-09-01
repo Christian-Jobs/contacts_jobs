@@ -8,12 +8,14 @@ use Drupal\commerce_payment\Exception\PaymentGatewayException;
 use Drupal\commerce_payment\Plugin\Commerce\PaymentGateway\ManualPaymentGatewayInterface;
 use Drupal\commerce_payment\Plugin\Commerce\PaymentGateway\OffsitePaymentGatewayInterface;
 use Drupal\commerce_payment\Plugin\Commerce\PaymentGateway\OnsitePaymentGatewayInterface;
+use Drupal\commerce_stripe\Plugin\Commerce\PaymentGateway\StripeInterface;
 use Drupal\contacts_jobs\Entity\JobInterface;
 use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\Core\Url;
 use InvalidArgumentException;
+use Stripe\PaymentIntent;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
@@ -139,8 +141,18 @@ class PaymentProcessForm extends FormBase {
     $payment = $this->createPayment($payment_gateway);
 
     if ($payment_gateway_plugin instanceof OnsitePaymentGatewayInterface) {
+      $payment->payment_method = $this->order->get('payment_method')->entity;
       try {
-        $payment->payment_method = $this->order->get('payment_method')->entity;
+        if ($payment_gateway_plugin instanceof StripeInterface) {
+          if ($intent_id = $this->order->getData('stripe_intent')) {
+            $intent = PaymentIntent::retrieve($intent_id);
+            $intent->capture();
+          }
+          else {
+            $payment_gateway_plugin->createPaymentIntent($this->order);
+          }
+        }
+
         $payment_gateway_plugin->createPayment($payment, TRUE);
 
         if ($payment->isCompleted()) {
@@ -277,7 +289,7 @@ class PaymentProcessForm extends FormBase {
 
     return $this->redirect('contacts_jobs_commerce.contacts_job.payment', [
       'contacts_job' => $this->job->id(),
-      'workflow' => $this->workflow,
+      'workflow' => $this->flowManager->getActiveWorkflow(),
     ]);
   }
 
