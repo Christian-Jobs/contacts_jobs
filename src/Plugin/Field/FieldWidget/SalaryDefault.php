@@ -36,21 +36,23 @@ class SalaryDefault extends WidgetBase {
       ],
     ];
     $element['min'] = [
-      '#type' => 'textfield',
+      '#type' => 'number',
+      '#attributes' => ['step' => '.01'],
       '#title' => $this->t('Minimum'),
       '#title_display' => 'invisible',
       '#size' => 10,
-      '#default_value' => number_format((float) $items->get($delta)->min, 2),
+      '#default_value' => round($items->get($delta)->min, 2),
       '#wrapper_attributes' => [
         'class' => ['inline-item'],
       ],
     ];
     $element['max'] = [
-      '#type' => 'textfield',
+      '#type' => 'number',
+      '#attributes' => ['step' => '.01'],
       '#title' => $this->t('Maximum'),
       '#title_display' => 'invisible',
       '#size' => 10,
-      '#default_value' => number_format((float) $items->get($delta)->max, 2),
+      '#default_value' => round($items->get($delta)->max, 2),
       '#wrapper_attributes' => [
         'class' => ['inline-item'],
       ],
