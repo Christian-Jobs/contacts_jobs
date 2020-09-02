@@ -10,6 +10,7 @@ use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\Core\Url;
 use Drupal\profile\Entity\ProfileInterface;
 use Drupal\user\Entity\User;
 use Drupal\user\UserInterface;
@@ -256,20 +257,33 @@ function contacts_jobs_dashboard_form_user_register_form_alter(&$form, FormState
  * User registration submit handler.
  */
 function _contacts_jobs_dashboard_register_submit(array &$form, FormStateInterface $form_state) {
-  if ($form_state->getValue('recruiter_or_candidate') == 'recruiter') {
+  $recruiter_or_candidate = $form_state->getValue('recruiter_or_candidate');
+  $uid = $form_state->getValue('uid');
+
+  $destination_url = NULL;
+
+  if ($recruiter_or_candidate == 'recruiter') {
     // If the user has indicated that they're a recruiter, add the recruiter
-    // role and send them to the organisation page.
-    // @todo This assumes that the user is immediately logged in on registration
-    // and doesn't make use of an activation email.
-    // When we switch to an activation email, this logic will need moving to
-    // the post-activation confirmation screen.
-    if (!\Drupal::currentUser()->isAnonymous()) {
-      /* @var \Drupal\user\Entity\User $user */
-      $user = User::load(\Drupal::currentUser()->id());
-      $user->addRole('recruiter');
-      $user->save();
-      $form_state->setRedirect('contacts_jobs_dashboard.recruiter_organisation');
-    }
+    // role and send them to the organisation page after activation.
+    /* @var \Drupal\user\Entity\User $user */
+    $user = User::load($uid);
+    $user->addRole('recruiter');
+    $user->save();
+    $destination_url = Url::fromRoute('contacts_jobs_dashboard.recruiter_organisation');
+  }
+  elseif ($recruiter_or_candidate == 'candidate') {
+    $destination_url = Url::fromRoute('fmcg_candidate.personal_profile', ['user' => $uid]);
+  }
+
+  // The user will be sent to the value of the token
+  // [user:registrationpassword-url-with-destination] in the activation email.
+  // If this token has a destination querystring pararameter, the user
+  // will be redirected there after activating their account.
+  // The query param in this token is pulled from the destination
+  // query param in the current request, so we need to explicitly set it here.
+  // See contacts_tokens in contacts.tokens.inc.
+  if ($destination_url != NULL) {
+    \Drupal::request()->query->set('destination', $destination_url->toString());
   }
 }
 
