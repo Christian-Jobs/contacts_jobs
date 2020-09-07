@@ -1,9 +1,0 @@
-type: module
-core: 8.x
-name: "Jobboard Dashboard"
-description: "Integrate jobs with the contacts user dashboard"
-package: Contacts
-
-dependencies:
-  - contacts_jobs:contacts_jobs
-  - contacts:contacts_user_dashboard
