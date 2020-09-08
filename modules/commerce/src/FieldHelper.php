@@ -43,6 +43,33 @@ class FieldHelper {
     if ($entity_type_id === 'commerce_order' && ($bundle === NULL || $bundle === 'contacts_job')) {
       self::addPlacedByDefinition($definitions, $bundle);
     }
+    elseif ($entity_type_id === 'commerce_product' && ($bundle === NULL || $bundle === 'contacts_job_posting')) {
+      $definitions['cj_post_duration'] = BundleFieldDefinition::create('string')
+        ->setName('cj_post_duration')
+        ->setTargetEntityTypeId('commerce_product')
+        ->setTargetBundle($bundle)
+        ->setLabel('Posting duration')
+        ->setRequired(TRUE)
+        ->setDefaultValue('P3M')
+        ->setSetting('max_length', 31)
+        ->setDisplayConfigurable('form', TRUE)
+        ->setDisplayOptions('form', ['type' => 'hidden'])
+        ->setDisplayConfigurable('view', TRUE)
+        ->setDisplayOptions('view', ['type' => 'hidden']);
+
+      $definitions['cj_promoted_duration'] = BundleFieldDefinition::create('string')
+        ->setName('cj_promoted_duration')
+        ->setTargetEntityTypeId('commerce_product')
+        ->setTargetBundle($bundle)
+        ->setLabel('Promoted duration')
+        ->setRequired(FALSE)
+        ->setDefaultValue('')
+        ->setSetting('max_length', 31)
+        ->setDisplayConfigurable('form', TRUE)
+        ->setDisplayOptions('form', ['type' => 'hidden'])
+        ->setDisplayConfigurable('view', TRUE)
+        ->setDisplayOptions('view', ['type' => 'hidden']);
+    }
 
     return $definitions;
   }

@@ -5,6 +5,7 @@ namespace Drupal\contacts_jobs_commerce\EventSubscriber;
 use Drupal\commerce_order\Event\OrderEvent;
 use Drupal\commerce_order\Event\OrderEvents;
 use Drupal\Component\Datetime\TimeInterface;
+use Drupal\Core\Datetime\DrupalDateTime;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
@@ -64,19 +65,34 @@ class OrderSubscriber implements EventSubscriberInterface {
     /** @var \Drupal\contacts_jobs\Entity\JobInterface $job */
     $job = $order->get('contacts_job')->entity;
 
+    /** @var \Drupal\commerce_order\Entity\OrderItemInterface $order_item */
+    $order_item = $order->get('order_items')->get(0)->entity;
+    $product_variation = $order_item->getPurchasedEntity();
+    $product = $product_variation->getProduct();
+
+    // Get the posting duration.
+    $post_duration = $product->get('cj_post_duration')->value;
+
     // If the job is already published, extend the publish end by the posting
-    // duration.
-    if ($job->isPublished()) {
-      // If we don't have an end, use now as our baseline.
-      $end = $job->getPublishEndTime() ?: $this->time->getRequestTime();
-      $end = strtotime('+3 months', $end);
+    // duration. Otherwise, use now's time.
+    $start_timestamp = ($job->isPublished() ? $job->getPromotedEndTime() : NULL) ?? $this->time->getRequestTime();
+    $job->setPublishStartTime($start_timestamp);
+
+    $end = DrupalDateTime::createFromTimestamp($start_timestamp)
+      ->add(new \DateInterval($post_duration));
+    $job->setPublishEndTime($end->getTimestamp());
+
+    // Check if we should promote the job.
+    if ($promoted_duration = $product->get('cj_promoted_duration')->value) {
+      // Promotion starts at the later of the publish start and now.
+      $start_timestamp = max($job->getPublishStartTime(), $this->time->getRequestTime());
+      $job->setPromotedStartTime($start_timestamp);
+
+      $end = DrupalDateTime::createFromTimestamp($start_timestamp)
+        ->add(new \DateInterval($promoted_duration));
+      $job->setPromotedEndTime($end->getTimestamp());
     }
-    else {
-      $now = $this->time->getRequestTime();
-      $job->setPublishStartTime($now);
-      $end = strtotime('+3 months', $now);
-    }
-    $job->setPublishEndTime($end);
+
     $job->save();
   }
 

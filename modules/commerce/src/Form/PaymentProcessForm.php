@@ -155,7 +155,6 @@ class PaymentProcessForm extends FormBase {
         $payment_gateway_plugin->createPayment($payment, TRUE);
 
         if ($payment->isCompleted()) {
-          $this->job->setPublishStartTime(\Drupal::time()->getRequestTime())->save();
           $this->messenger()->addStatus($this->t('Thank you for your payment. Your job vacancy %job has been published.', ['%job' => $contacts_job->label()]));
         }
         else {

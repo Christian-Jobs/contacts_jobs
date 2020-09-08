@@ -21,3 +21,20 @@ function contacts_jobs_commerce_entity_field_storage_info(EntityTypeInterface $e
 function contacts_jobs_commerce_entity_bundle_field_info(EntityTypeInterface $entity_type, string $bundle, array $base_field_definitions) {
   return FieldHelper::getBundleFieldDefinitions($entity_type->id(), $bundle);
 }
+
+/**
+ * Implements hook_ENTITY_TYPE_storage_load() for commerce_product.
+ *
+ * Set the default value for the post duration as entities before the field was
+ * installed wont have a value.
+ */
+function contacts_jobs_commerce_commerce_product_storage_load(array $entities) {
+  /** @var \Drupal\commerce_product\Entity\ProductInterface $entity */
+  foreach ($entities as $entity) {
+    if ($entity->bundle() === 'contacts_job_posting') {
+      if ($entity->get('cj_post_duration')->isEmpty()) {
+        $entity->set('cj_post_duration', 'P3M');
+      }
+    }
+  }
+}

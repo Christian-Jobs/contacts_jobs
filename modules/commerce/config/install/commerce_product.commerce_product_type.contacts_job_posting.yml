@@ -1,0 +1,12 @@
+uuid: a81714c9-cfc1-4e3e-8cf5-28d20c27c50d
+langcode: en
+status: true
+dependencies: {  }
+id: contacts_job_posting
+label: 'Contacts Job Posting'
+description: ''
+variationType: default
+multipleVariations: true
+injectVariationFields: false
+traits: {  }
+locked: false

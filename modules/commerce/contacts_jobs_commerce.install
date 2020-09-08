@@ -35,3 +35,46 @@ function contacts_jobs_commerce_update_8001(&$sandbox) {
   \Drupal::service('field_definition.listener')
     ->onFieldDefinitionCreate($definition);
 }
+
+/**
+ * Add the posting duration field to the job posting product bundle.
+ */
+function contacts_jobs_commerce_update_8002() {
+  $definitions['cj_post_duration'] = BundleFieldDefinition::create('string')
+    ->setName('cj_post_duration')
+    ->setTargetEntityTypeId('commerce_product')
+    ->setTargetBundle('contacts_job_posting')
+    ->setLabel('Posting duration')
+    ->setRequired(TRUE)
+    ->setDefaultValue('P3M')
+    ->setSetting('max_length', 31)
+    ->setDisplayConfigurable('form', TRUE)
+    ->setDisplayOptions('form', ['type' => 'hidden'])
+    ->setDisplayConfigurable('view', TRUE)
+    ->setDisplayOptions('view', ['type' => 'hidden']);
+
+  $definitions['cj_promoted_duration'] = BundleFieldDefinition::create('string')
+    ->setName('cj_promoted_duration')
+    ->setTargetEntityTypeId('commerce_product')
+    ->setLabel('Promoted duration')
+    ->setRequired(FALSE)
+    ->setDefaultValue('')
+    ->setSetting('max_length', 31)
+    ->setDisplayConfigurable('form', TRUE)
+    ->setDisplayOptions('form', ['type' => 'hidden'])
+    ->setDisplayConfigurable('view', TRUE)
+    ->setDisplayOptions('view', ['type' => 'hidden']);
+
+  $definition_manager = \Drupal::entityDefinitionUpdateManager();
+  $definition_listener = \Drupal::service('field_definition.listener');
+  foreach ($definitions as $definition) {
+    $definition_manager
+      ->installFieldStorageDefinition(
+        $definition->getName(),
+        $definition->getTargetEntityTypeId(),
+        'contacts_jobs_commerce',
+        $definition
+      );
+    $definition_listener->onFieldDefinitionCreate($definition);
+  }
+}
