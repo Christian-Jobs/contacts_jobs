@@ -145,7 +145,7 @@ class Job extends ContentEntityBase implements JobInterface {
    */
   public function isClosed() {
     $closed = $this->get('closing')->value;
-    return ($closed > time()) ? TRUE : FALSE;
+    return ($closed < time()) ? TRUE : FALSE;
   }
 
   /**
@@ -167,7 +167,7 @@ class Job extends ContentEntityBase implements JobInterface {
    * {@inheritdoc}
    */
   public function isPublished() {
-    if ($this->isWithdrawn()) {
+    if ($this->isWithdrawn() || $this->isClosed()) {
       return FALSE;
     }
 
@@ -191,7 +191,6 @@ class Job extends ContentEntityBase implements JobInterface {
    */
   public function setPublishStartTime($timestamp) {
     $this->set('publish_start', $timestamp);
-    $this->set('publish_end', $this->getClosingTime());
     return $this;
   }
 
@@ -199,13 +198,16 @@ class Job extends ContentEntityBase implements JobInterface {
    * {@inheritdoc}
    */
   public function getPublishEndTime() {
-    // If not published, there is never an end.
-    if (empty($this->getPublishStartTime())) {
-      $this->setPublishEndTime(NULL);
+    if (!$this->getPublishStartTime()) {
       return NULL;
     }
 
-    return $this->getClosingTime();
+    // Use the min of publish end (if set) and closing time.
+    $times = [$this->getClosingTime()];
+    if ($end = $this->get('publish_end')->value) {
+      $times[] = $end;
+    }
+    return min($times);
   }
 
   /**
@@ -220,6 +222,9 @@ class Job extends ContentEntityBase implements JobInterface {
    * {@inheritdoc}
    */
   public function isPromoted() {
+    if (!$this->isPublished()) {
+      return FALSE;
+    }
     $start = $this->getPromotedStartTime();
     $end = $this->getPromotedEndTime();
     return ($start < time() && $end > time()) ? TRUE : FALSE;
@@ -229,6 +234,9 @@ class Job extends ContentEntityBase implements JobInterface {
    * {@inheritdoc}
    */
   public function getPromotedStartTime() {
+    if (!$this->isPublished()) {
+      return NULL;
+    }
     return $this->get('promoted_start')->value;
   }
 
@@ -244,7 +252,16 @@ class Job extends ContentEntityBase implements JobInterface {
    * {@inheritdoc}
    */
   public function getPromotedEndTime() {
-    return $this->get('promoted_end')->value;
+    if (!$this->isPublished() || !$this->getPromotedStartTime()) {
+      return NULL;
+    }
+
+    // Cannot be promoted beyond the publish date, so take a max.
+    $times = [$this->getPublishEndTime()];
+    if ($end = $this->get('promoted_end')->value) {
+      $times[] = $end;
+    }
+    return min($times);
   }
 
   /**
@@ -268,7 +285,9 @@ class Job extends ContentEntityBase implements JobInterface {
     if ($is_withdrawn) {
       $time = time();
       $this->set('withdrawn', $time);
-      $this->setPublishEndTime($time);
+      if ($this->isPublished()) {
+        $this->setPublishEndTime($time);
+      }
     }
     else {
       $this->set('withdrawn', NULL);
@@ -478,10 +497,26 @@ class Job extends ContentEntityBase implements JobInterface {
   public function preSave(EntityStorageInterface $storage) {
     parent::preSave($storage);
 
-    // If the job is published then set the publish end time to be the job
-    // closing time. Only do this if there isn't a publish end time already.
-    if ($this->isPublished() && !$this->isWithdrawn()) {
-      $this->setPublishEndTime($this->getClosingTime());
+    // Ensure we have a published end if we have a published start.
+    if (!$this->get('publish_start')->isEmpty()) {
+      if ($this->get('publish_end')->isEmpty()) {
+        // Use the closing time if not otherwise set.
+        $this->set('publish_end', $this->getClosingTime());
+      }
+    }
+    else {
+      $this->set('publish_end', NULL);
+    }
+
+    // Ensure we have a promoted end if we have a promoted start.
+    if (!$this->get('promoted_start')->isEmpty()) {
+      if ($this->get('promoted_end')->isEmpty()) {
+        // Use the unpublish time if not otherwise set.
+        $this->set('promoted_end', $this->getPublishEndTime());
+      }
+    }
+    else {
+      $this->set('promoted_end', NULL);
     }
   }
 

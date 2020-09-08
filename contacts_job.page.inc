@@ -20,11 +20,15 @@ use Drupal\Core\Render\Element;
  *   - attributes: HTML attributes for the containing element.
  */
 function template_preprocess_contacts_job(array &$variables) {
-  // Fetch Job Entity Object.
-  $contacts_job = $variables['elements']['#contacts_job'];
+  /** @var \Drupal\contacts_jobs\Entity\JobInterface $job */
+  $job = $variables['elements']['#contacts_job'];
   $variables['view_mode'] = $variables['elements']['#view_mode'];
 
-  $variables['url'] = $contacts_job->toUrl()->toString();
+  if ($job->isPromoted()) {
+    $variables['attributes']['class'][] = 'promoted';
+  }
+
+  $variables['url'] = $job->toUrl()->toString();
 
   // Helpful $content variable for templates.
   foreach (Element::children($variables['elements']) as $key) {
