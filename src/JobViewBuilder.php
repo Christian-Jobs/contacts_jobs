@@ -120,7 +120,10 @@ class JobViewBuilder extends EntityViewBuilder {
           ];
         }
 
-        usort($build[$delta]['links']['#links'], [SortArray::class, 'sortByWeightElement']);
+        usort(
+          $build[$delta]['links']['#links'],
+          [SortArray::class, 'sortByWeightElement'],
+        );
       }
 
       if ($display->getComponent('organisation_logo') && $profile = $this->getOrganisationProfile($entity)) {

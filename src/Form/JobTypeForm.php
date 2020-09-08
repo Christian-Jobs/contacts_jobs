@@ -6,7 +6,7 @@ use Drupal\Core\Entity\EntityForm;
 use Drupal\Core\Form\FormStateInterface;
 
 /**
- * Class JobTypeForm.
+ * The form for editing the job type config entity.
  */
 class JobTypeForm extends EntityForm {
 

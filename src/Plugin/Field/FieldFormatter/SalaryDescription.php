@@ -6,7 +6,7 @@ use Drupal\Core\Field\FieldItemListInterface;
 use Drupal\Core\Field\FormatterBase;
 
 /**
- * Class SalaryDescription.
+ * The salary description formatter.
  *
  * @FieldFormatter(
  *   id = "contacts_jobs_salary_description",

@@ -39,7 +39,7 @@ class JobWithdrawForm extends EntityConfirmFormBase {
    * {@inheritdoc}
    */
   public function submitForm(array &$form, FormStateInterface $form_state) {
-    /* @var \Drupal\contacts_jobs\Entity\Job $entity */
+    /** @var \Drupal\contacts_jobs\Entity\Job $entity */
     $entity = $this->entity;
 
     if ($entity->isPublished()) {

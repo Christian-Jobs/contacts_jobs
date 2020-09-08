@@ -2,7 +2,6 @@
 
 namespace Drupal\contacts_jobs;
 
-use Countable;
 use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Cache\RefinableCacheableDependencyInterface;
 use Drupal\Core\Cache\RefinableCacheableDependencyTrait;
@@ -10,7 +9,7 @@ use Drupal\Core\Cache\RefinableCacheableDependencyTrait;
 /**
  * The steps for a specific job posting flow.
  */
-class JobPostingSteps implements RefinableCacheableDependencyInterface, Countable {
+class JobPostingSteps implements RefinableCacheableDependencyInterface, \Countable {
 
   use RefinableCacheableDependencyTrait;
 

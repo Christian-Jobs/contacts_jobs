@@ -7,7 +7,7 @@ use Drupal\Core\Datetime\Plugin\Field\FieldWidget\TimestampDatetimeWidget;
 use Drupal\Core\Form\FormStateInterface;
 
 /**
- * Class TimestampDatetimeWidgetNoDefault.
+ * The datetime timestamp (no default) formatter.
  *
  * @FieldWidget(
  *   id = "datetime_timestamp_no_default",

@@ -79,7 +79,7 @@ function contacts_jobs_entity_extra_field_info() {
   // in entity view displays.
   $extra = [];
   foreach (JobType::loadMultiple() as $bundle) {
-    /* @var \Drupal\contacts_jobs\Entity\JobType $bundle */
+    /** @var \Drupal\contacts_jobs\Entity\JobType $bundle */
     $extra['contacts_job'][$bundle->id()]['display']['organisation_logo'] = [
       'label' => new TranslatableMarkup('Organisation logo'),
       'visible' => FALSE,
@@ -107,7 +107,7 @@ function contacts_jobs_entity_extra_field_info() {
  * Implements hook_ENTITY_TYPE_view() for contacts_job.
  */
 function contacts_jobs_contacts_job_view(array &$build, EntityInterface $entity, EntityViewDisplayInterface $display, $view_mode) {
-  /* @var \Drupal\contacts_jobs\Entity\Job $entity */
+  /** @var \Drupal\contacts_jobs\Entity\Job $entity */
   // Display a warning if withdrawn.
   if ($view_mode == 'full' && $entity->isWithdrawn()) {
     \Drupal::messenger()->addWarning(new TranslatableMarkup('This job has been withdrawn.'));

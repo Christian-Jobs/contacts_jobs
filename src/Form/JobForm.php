@@ -52,7 +52,7 @@ class JobForm extends ContentEntityForm {
   public function form(array $form, FormStateInterface $form_state) {
     $form = parent::form($form, $form_state);
 
-    /* @var \Drupal\contacts_jobs\Entity\Job $job */
+    /** @var \Drupal\contacts_jobs\Entity\Job $job */
     $job = $this->entity;
 
     if (isset($form['job_type'])) {

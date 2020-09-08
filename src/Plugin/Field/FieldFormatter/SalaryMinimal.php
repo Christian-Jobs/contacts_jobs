@@ -5,7 +5,7 @@ namespace Drupal\contacts_jobs\Plugin\Field\FieldFormatter;
 use Drupal\Core\Field\FieldItemListInterface;
 
 /**
- * Class SalaryMinimal.
+ * The salary minimal formatter.
  *
  * @FieldFormatter(
  *   id = "contacts_jobs_salary_minimal",

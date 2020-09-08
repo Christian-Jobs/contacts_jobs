@@ -7,7 +7,7 @@ use Drupal\Core\Field\FormatterBase;
 use Drupal\contacts_jobs\Plugin\Field\FieldType\SalaryItem;
 
 /**
- * Class SalaryDefault.
+ * The salary default formatter.
  *
  * @FieldFormatter(
  *   id = "contacts_jobs_salary_default",

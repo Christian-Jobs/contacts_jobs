@@ -14,7 +14,6 @@ use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\Core\Url;
-use InvalidArgumentException;
 use Stripe\PaymentIntent;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
@@ -120,7 +119,7 @@ class PaymentProcessForm extends FormBase {
     ];
 
     if (!$contacts_job) {
-      throw new InvalidArgumentException('Job is required for the payment form.');
+      throw new \InvalidArgumentException('Job is required for the payment form.');
     }
     $this->job = $contacts_job;
 
@@ -265,7 +264,7 @@ class PaymentProcessForm extends FormBase {
     /** @var \Drupal\commerce_order\Entity\OrderInterface|false $this->order */
     $this->order = reset($orders);
     if (!$this->order) {
-      throw new InvalidArgumentException('Unable to find the order for this job.');
+      throw new \InvalidArgumentException('Unable to find the order for this job.');
     }
   }
 

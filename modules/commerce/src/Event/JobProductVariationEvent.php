@@ -5,7 +5,6 @@ namespace Drupal\contacts_jobs_commerce\Event;
 use Drupal\commerce_product\Entity\ProductVariationInterface;
 use Drupal\contacts_jobs\Entity\JobInterface;
 use Drupal\Core\Entity\ContentEntityStorageInterface;
-use const E_USER_DEPRECATED;
 
 /**
  * Event class for determining the product variation to use for the posting.

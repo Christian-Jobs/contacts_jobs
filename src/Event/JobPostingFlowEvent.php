@@ -6,7 +6,6 @@ use Drupal\contacts_jobs\Entity\JobInterface;
 use Drupal\contacts_jobs\JobPostingStep;
 use Drupal\contacts_jobs\JobPostingSteps;
 use Drupal\user\UserInterface;
-use InvalidArgumentException;
 use Symfony\Component\EventDispatcher\Event;
 
 /**
@@ -95,13 +94,13 @@ class JobPostingFlowEvent extends Event {
     // Ensure any passed organisation matches any organisation set on the job.
     if ($this->organisation && !$this->job->get('organisation')->isEmpty()) {
       if ($this->organisation->id() !== $this->job->get('organisation')->target_id) {
-        throw new InvalidArgumentException('Organisation does not match the job organisation.');
+        throw new \InvalidArgumentException('Organisation does not match the job organisation.');
       }
     }
 
     // Validate the organisation has the organisation role.
     if ($this->organisation && !$this->organisation->hasRole('crm_org')) {
-      throw new InvalidArgumentException('User entity is not an organisation.');
+      throw new \InvalidArgumentException('User entity is not an organisation.');
     }
   }
 

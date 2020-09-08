@@ -17,7 +17,6 @@ use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\user\UserInterface;
-use InvalidArgumentException;
 use Stripe\Customer;
 use Stripe\Exception\ApiErrorException;
 use Stripe\PaymentIntent;
@@ -147,7 +146,7 @@ class PaymentDetailsForm extends FormBase {
     $form['#parents'] = [];
 
     if (!$contacts_job) {
-      throw new InvalidArgumentException('Job is required for the payment form.');
+      throw new \InvalidArgumentException('Job is required for the payment form.');
     }
     $this->job = $contacts_job;
 
@@ -450,7 +449,8 @@ class PaymentDetailsForm extends FormBase {
 
         if ($payment_gateway_plugin instanceof StripeInterface) {
           $method = PaymentMethod::retrieve($payment_method->getRemoteId());
-          $method->attach(['customer' => $this->getRemoteCustomerId($this->order->getCustomer(), $payment_gateway)]);
+          $customer_id = $this->getRemoteCustomerId($this->order->getCustomer(), $payment_gateway);
+          $method->attach(['customer' => $customer_id]);
         }
       }
       else {

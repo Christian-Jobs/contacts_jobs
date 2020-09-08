@@ -51,7 +51,12 @@ class JobUserCancelConfirmSubscriber implements EventSubscriberInterface {
     $query->condition('cj.uid', $user->id());
     $user_vacancies = $query->execute()->fetchAll();
     if (count($user_vacancies)) {
-      $error = $this->formatPlural(count($user_vacancies), '%user has posted a job vacancy', '%user has posted %count job vacancies', ['%count' => count($user_vacancies), '%user' => $user->label()]);
+      $error = $this->formatPlural(
+        count($user_vacancies),
+        '%user has posted a job vacancy',
+        '%user has posted %count job vacancies',
+        ['%count' => count($user_vacancies), '%user' => $user->label()],
+      );
       $event->addError($error);
     }
   }

@@ -8,7 +8,7 @@ use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\TypedData\DataDefinition;
 
 /**
- * Class SalaryItem.
+ * The salary field item.
  *
  * @FieldType(
  *   id = "contacts_jobs_salary",
