@@ -26,6 +26,7 @@ use Drupal\user\UserInterface;
  *     "views_data" = "Drupal\views\EntityViewsData",
  *     "form" = {
  *       "default" = "Drupal\contacts_jobs\Form\JobForm",
+ *       "admin" = "Drupal\contacts_jobs\Form\JobForm",
  *       "edit" = "Drupal\contacts_jobs\Form\JobForm",
  *       "delete" = "Drupal\Core\Entity\ContentEntityDeleteForm",
  *       "withdraw" = "Drupal\contacts_jobs\Form\JobWithdrawForm",

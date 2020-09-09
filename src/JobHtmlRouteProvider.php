@@ -299,4 +299,14 @@ class JobHtmlRouteProvider extends AdminHtmlRouteProvider {
     }
   }
 
+  /**
+   * {@inheritdoc}
+   */
+  protected function getEditFormRoute(EntityTypeInterface $entity_type) {
+    if ($route = parent::getEditFormRoute($entity_type)) {
+      $route->setDefault('_entity_form', 'contacts_job.admin');
+    }
+    return $route;
+  }
+
 }
