@@ -302,7 +302,7 @@ class JobPostingFlowManager {
     $step = $form_state->getTriggeringElement()['#next_step'];
     /** @var \Drupal\contacts_jobs\Entity\JobInterface $job */
     $job = $form_state->get('job');
-    $route_parameters = $job ? ['contacts_job' => $job->id()] : [] + $step->routeParameters;
+    $route_parameters = ($job ? ['contacts_job' => $job->id()] : []) + $step->routeParameters;
     $form_state->setRedirect($step->routeName, $route_parameters);
   }
 
