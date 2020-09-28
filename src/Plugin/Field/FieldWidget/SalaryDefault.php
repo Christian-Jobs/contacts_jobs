@@ -116,13 +116,7 @@ class SalaryDefault extends WidgetBase {
       '#type' => 'select',
       '#title' => $this->t("Period"),
       '#title_display' => 'invisible',
-      '#options' => [
-        SalaryItem::TYPE_PH => $this->t('per Hour'),
-        SalaryItem::TYPE_PD => $this->t('per Day'),
-        SalaryItem::TYPE_PW => $this->t('per Week'),
-        SalaryItem::TYPE_PM => $this->t('per Month'),
-        SalaryItem::TYPE_PA => $this->t('per Annum'),
-      ],
+      '#options' => SalaryItem::getSalaryTypeOptions(FALSE),
       '#default_value' => $items->get($delta)->type,
       '#wrapper_attributes' => [
         'class' => ['inline-item'],

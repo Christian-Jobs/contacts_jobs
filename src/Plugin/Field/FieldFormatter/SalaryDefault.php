@@ -2,6 +2,7 @@
 
 namespace Drupal\contacts_jobs\Plugin\Field\FieldFormatter;
 
+use Drupal\Component\Render\FormattableMarkup;
 use Drupal\Core\Field\FieldItemListInterface;
 use Drupal\Core\Field\FormatterBase;
 use Drupal\contacts_jobs\Plugin\Field\FieldType\SalaryItem;
@@ -36,13 +37,7 @@ class SalaryDefault extends FormatterBase {
   public function viewElements(FieldItemListInterface $items, $langcode) {
     $elements = [];
 
-    $periods = [
-      SalaryItem::TYPE_PA => $this->t('per Annum'),
-      SalaryItem::TYPE_PM => $this->t('per Month'),
-      SalaryItem::TYPE_PW => $this->t('per Week'),
-      SalaryItem::TYPE_PD => $this->t('per Day'),
-      SalaryItem::TYPE_PH => $this->t('per Hour'),
-    ];
+    $periods = SalaryItem::getSalaryTypeOptions(TRUE);
     foreach ($items as $delta => $item) {
       $period_formatted = $periods[$item->type ?: SalaryItem::TYPE_PA];
       $min_formatted = $item->min . $item->currency_code;
@@ -55,48 +50,23 @@ class SalaryDefault extends FormatterBase {
         $max_formatted = $currency_formatter->format($item->max ?: '0', $item->currency_code);
       }
 
+      $arguments = [
+        '@min' => $min_formatted,
+        '@max' => $max_formatted,
+        '@period' => $period_formatted,
+      ];
+
       if (empty($item->min) || $item->min == '0') {
-        $elements[$delta] = [
-          '#type' => 'inline_template',
-          '#template' => 'Up to {{ max }} {{ period }}',
-          '#context' => [
-            'max' => $max_formatted,
-            'period' => $period_formatted,
-          ],
-        ];
+        $elements[$delta]['#markup'] = $this->t('Up to @max @period', $arguments);
       }
       elseif (empty($item->max) || $item->max == '0') {
-        $elements[$delta] = [
-          '#type' => 'inline_template',
-          '#template' => 'More than {{ min }} {{ period }}',
-          '#context' => [
-            'min' => $min_formatted,
-            'period' => $period_formatted,
-          ],
-        ];
+        $elements[$delta]['#markup'] = $this->t('More than @min @period', $arguments);
       }
       elseif ($item->min != $item->max) {
-        // The text value has no text format assigned to it, so the user input
-        // should equal the output, including newlines.
-        $elements[$delta] = [
-          '#type' => 'inline_template',
-          '#template' => 'Between {{ min }} and {{ max }} {{ period }}',
-          '#context' => [
-            'min' => $min_formatted,
-            'max' => $max_formatted,
-            'period' => $period_formatted,
-          ],
-        ];
+        $elements[$delta]['#markup'] = $this->t('Between @min and @max @period', $arguments);
       }
       else {
-        $elements[$delta] = [
-          '#type' => 'inline_template',
-          '#template' => '{{ value }} {{ period }}',
-          '#context' => [
-            'value' => $min_formatted,
-            'period' => $period_formatted,
-          ],
-        ];
+        $elements[$delta]['#markup'] = new FormattableMarkup('@min @period', $arguments);
       }
     }
 

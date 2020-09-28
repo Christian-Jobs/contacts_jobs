@@ -5,6 +5,7 @@ namespace Drupal\contacts_jobs\Plugin\Field\FieldType;
 use Drupal\Core\Field\FieldItemBase;
 use Drupal\Core\Field\FieldStorageDefinitionInterface;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\TypedData\DataDefinition;
 
 /**
@@ -46,6 +47,49 @@ class SalaryItem extends FieldItemBase {
    * Salary type constants for per year.
    */
   const TYPE_PA = 'pa';
+
+  const TYPE_TRANSLATION_CONTEXT = 'salary_item_type';
+
+  /**
+   * Get the salary type options.
+   *
+   * @param bool $short
+   *   Whether to use short labels (e.g. pa rather than per Annum).
+   *
+   * @return \Drupal\Core\StringTranslation\TranslatableMarkup[]
+   *   The option value/labels.
+   */
+  public static function getSalaryTypeOptions(bool $short) {
+    // phpcs:disable Drupal.Semantics.FunctionT.NotLiteralString
+    return [
+      SalaryItem::TYPE_PA => new TranslatableMarkup(
+        $short ? 'pa' : 'per Annum',
+        [],
+        ['context' => self::TYPE_TRANSLATION_CONTEXT],
+      ),
+      SalaryItem::TYPE_PM => new TranslatableMarkup(
+        $short ? 'pm' : 'per Month',
+        [],
+        ['context' => self::TYPE_TRANSLATION_CONTEXT],
+      ),
+      SalaryItem::TYPE_PW => new TranslatableMarkup(
+        $short ? 'pw' : 'per Week',
+        [],
+        ['context' => self::TYPE_TRANSLATION_CONTEXT],
+      ),
+      SalaryItem::TYPE_PD => new TranslatableMarkup(
+        $short ? 'pd' : 'per Day',
+        [],
+        ['context' => self::TYPE_TRANSLATION_CONTEXT],
+      ),
+      SalaryItem::TYPE_PH => new TranslatableMarkup(
+        $short ? 'ph' : 'per Hour',
+        [],
+        ['context' => self::TYPE_TRANSLATION_CONTEXT],
+      ),
+    ];
+    // phpcs:enable
+  }
 
   /**
    * {@inheritdoc}
