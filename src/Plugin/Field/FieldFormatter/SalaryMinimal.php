@@ -50,18 +50,20 @@ class SalaryMinimal extends SalaryDefault {
       if ($item->min == '0') {
         $elements[$delta] = [
           '#type' => 'inline_template',
-          '#template' => '<={{ max }}',
+          '#template' => '<={{ max }} {{ type }}',
           '#context' => [
             'max' => $max_formatted,
+            'type' => $item->type,
           ],
         ];
       }
       elseif ($item->max == '0') {
         $elements[$delta] = [
           '#type' => 'inline_template',
-          '#template' => '{{ min }}+',
+          '#template' => '{{ min }}+ {{ type }}',
           '#context' => [
             'min' => $min_formatted,
+            'type' => $item->type,
           ],
         ];
       }
@@ -70,10 +72,11 @@ class SalaryMinimal extends SalaryDefault {
         // should equal the output, including newlines.
         $elements[$delta] = [
           '#type' => 'inline_template',
-          '#template' => '{{ min }} - {{ max }}',
+          '#template' => '{{ min }} - {{ max }} {{ type }}',
           '#context' => [
             'min' => $min_formatted,
             'max' => $max_formatted,
+            'type' => $item->type,
           ],
         ];
       }

@@ -35,6 +35,13 @@ class SalaryDefault extends WidgetBase {
         ],
       ],
     ];
+
+    $element['fulltime_text'] = [
+      '#type' => 'html_tag',
+      '#tag' => 'p',
+      '#value' => $this->t('Please enter the full time equivalent salary.'),
+    ];
+
     $element['min'] = [
       '#type' => 'number',
       '#attributes' => ['step' => '.01'],
