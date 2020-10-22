@@ -8,3 +8,7 @@ services:
   contacts_jobs.job_posting_flow_manager:
     class: Drupal\contacts_jobs\JobPostingFlowManager
     arguments: ['@request_stack', '@current_route_match', '@event_dispatcher']
+
+  contacts_jobs.cacheability_helper:
+    class: Drupal\contacts_jobs\CacheabilityHelper
+    arguments: ['@entity_type.manager', '@datetime.time', '@cache.default']
