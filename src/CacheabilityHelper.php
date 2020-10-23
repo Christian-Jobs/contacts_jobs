@@ -79,6 +79,9 @@ class CacheabilityHelper {
     $query = $this->entityTypeManager
       ->getStorage('contacts_job')
       ->getAggregateQuery('OR');
+
+    $query->aggregate('id', 'COUNT');
+
     $fields = [
       'closing',
       'publish_start',
@@ -100,7 +103,7 @@ class CacheabilityHelper {
 
     // If we have no results, we can cache permanently and tags will be
     // invalidated when the data changes.
-    if ($result === FALSE) {
+    if ($result === FALSE || $result['id_count'] == 0) {
       $this->cache->set($cache_key, CacheBackendInterface::CACHE_PERMANENT);
       return CacheBackendInterface::CACHE_PERMANENT;
     }
