@@ -92,7 +92,7 @@ class SalaryDefault extends WidgetBase {
       $element['min']['#field_prefix'] = $items->getFieldDefinition()->getSetting('is_range') ? $this->t('Between @code', ['@code' => $ccode_prefix]) : $ccode_prefix;
       $element['min']['#field_suffix'] = $ccode_suffix;
       $element['max']['#field_prefix'] = $this->t('and @code', ['@code' => $ccode_prefix]);
-      $element['max']['#field_suffic'] = $ccode_suffix;
+      $element['max']['#field_suffix'] = $ccode_suffix;
 
       if (empty($element['currency_code']['#value'])) {
         $element['currency_code']['#value'] = key($currency_codes);
