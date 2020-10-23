@@ -2,6 +2,7 @@
 
 namespace Drupal\contacts_jobs\Plugin\Field\FieldType;
 
+use Drupal\contacts_jobs\Plugin\Field\AnnualEquivalentSalaryComputed;
 use Drupal\Core\Field\FieldItemBase;
 use Drupal\Core\Field\FieldStorageDefinitionInterface;
 use Drupal\Core\Form\FormStateInterface;
@@ -192,20 +193,36 @@ class SalaryItem extends FieldItemBase {
     $properties = [];
 
     $properties['desc'] = DataDefinition::create('string')
-      ->setLabel(t('Description'))
+      ->setLabel(new TranslatableMarkup('Description'))
       ->setRequired(FALSE);
     $properties['currency_code'] = DataDefinition::create('string')
-      ->setLabel(t('Currency code'))
+      ->setLabel(new TranslatableMarkup('Currency code'))
       ->setRequired(FALSE);
     $properties['type'] = DataDefinition::create('string')
-      ->setLabel(t('Type'))
+      ->setLabel(new TranslatableMarkup('Type'))
       ->setRequired(FALSE);
     $properties['min'] = DataDefinition::create('string')
-      ->setLabel(t('Minimum Value'))
+      ->setLabel(new TranslatableMarkup('Minimum salary'))
       ->setRequired(FALSE);
     $properties['max'] = DataDefinition::create('string')
-      ->setLabel(t('Maximum value'))
+      ->setLabel(new TranslatableMarkup('Maximum salary'))
       ->setRequired(FALSE);
+
+    // Computed annual equivalent properties.
+    $properties['min_annual'] = DataDefinition::create('any')
+      ->setLabel(new TranslatableMarkup('Minimum annual salary'))
+      ->setComputed(TRUE)
+      ->setReadOnly(TRUE)
+      ->setClass(AnnualEquivalentSalaryComputed::class)
+      ->setSetting('amount source', 'min')
+      ->setSetting('type source', 'type');
+    $properties['max_annual'] = DataDefinition::create('any')
+      ->setLabel(new TranslatableMarkup('Maximum annual salary'))
+      ->setComputed(TRUE)
+      ->setReadOnly(TRUE)
+      ->setClass(AnnualEquivalentSalaryComputed::class)
+      ->setSetting('amount source', 'max')
+      ->setSetting('type source', 'type');
 
     return $properties;
   }

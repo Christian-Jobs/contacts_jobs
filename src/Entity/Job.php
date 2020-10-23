@@ -371,11 +371,6 @@ class Job extends ContentEntityBase implements JobInterface {
       ->setDisplayConfigurable('view', TRUE)
       ->setDisplayConfigurable('form', TRUE);
 
-    $fields['annual_equivalent_salary'] = BaseFieldDefinition::create('decimal')
-      ->setLabel(new TranslatableMarkup('Salary (Annual Equivalent)'))
-      ->setComputed(TRUE)
-      ->setClass(AnnualEquivalentSalaryList::class);
-
     $fields['created'] = BaseFieldDefinition::create('created')
       ->setLabel(new TranslatableMarkup('Created'))
       ->setDescription(new TranslatableMarkup('The time that the job was created.'));
