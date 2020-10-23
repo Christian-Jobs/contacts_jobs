@@ -89,7 +89,7 @@ class SalaryDefault extends WidgetBase {
         $ccode_suffix = key($currency_codes);
       }
 
-      $element['min']['#field_prefix'] = $this->t('Between @code', ['@code' => $ccode_prefix]);
+      $element['min']['#field_prefix'] = $items->getFieldDefinition()->getSetting('is_range') ? $this->t('Between @code', ['@code' => $ccode_prefix]) : $ccode_prefix;
       $element['min']['#field_suffix'] = $ccode_suffix;
       $element['max']['#field_prefix'] = $this->t('and @code', ['@code' => $ccode_prefix]);
       $element['max']['#field_suffic'] = $ccode_suffix;
@@ -99,7 +99,7 @@ class SalaryDefault extends WidgetBase {
       }
     }
     else {
-      $element['min']['#field_prefix'] = $this->t('Between');
+      $element['min']['#field_prefix'] = $items->getFieldDefinition()->getSetting('is_range') ? $this->t('Between') : '';
       $element['max']['#field_prefix'] = $this->t('and');
 
       $currency_options = [];
@@ -130,12 +130,19 @@ class SalaryDefault extends WidgetBase {
       ],
     ];
 
-    $element['desc'] = [
-      '#type' => 'textarea',
-      '#title' => $this->t('Salary Description'),
-      '#size' => 3,
-      '#default_value' => $items->get($delta)->get('desc')->getValue(),
-    ];
+    if ($items->getFieldDefinition()->getSetting('has_description')) {
+      $element['desc'] = [
+        '#type' => 'textarea',
+        '#title' => $this->t('Salary Description'),
+        '#size' => 3,
+        '#default_value' => $items->get($delta)->get('desc')->getValue(),
+      ];
+    }
+
+    // If the field isn't a range of salaries, remove the max component.
+    if (!$items->getFieldDefinition()->getSetting('is_range')) {
+      unset($element['max']);
+    }
 
     return $element;
   }

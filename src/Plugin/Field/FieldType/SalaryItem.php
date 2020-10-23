@@ -100,6 +100,8 @@ class SalaryItem extends FieldItemBase {
       'allowed_currency_codes' => [
         'GBP' => 'GBP',
       ],
+      'is_range' => TRUE,
+      'has_description' => TRUE,
     ];
   }
 
@@ -128,6 +130,20 @@ class SalaryItem extends FieldItemBase {
 
       $element['allowed_currency_codes']['#options'] = $options;
     }
+
+    $element['is_range'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('This field is a salary range'),
+      '#description' => $this->t('If enabled, this field will have a minimum and maximum wherever it appears. Otherwise, it will be a single value.'),
+      '#default_value' => $this->getSetting('is_range'),
+    ];
+
+    $element['has_description'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('This field has a description'),
+      '#description' => $this->t('If enabled, this field will have a description wherever it appears.'),
+      '#default_value' => $this->getSetting('is_range'),
+    ];
 
     return $element;
   }

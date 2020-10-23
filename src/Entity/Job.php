@@ -361,12 +361,6 @@ class Job extends ContentEntityBase implements JobInterface {
       ])
       ->setDisplayOptions('form', [
         'type' => 'contacts_jobs_salary_default',
-        'settings' => [
-          'label' => [
-            'from' => new TranslatableMarkup('Between'),
-            'to' => new TranslatableMarkup('and'),
-          ],
-        ],
       ])
       ->setDisplayConfigurable('view', TRUE)
       ->setDisplayConfigurable('form', TRUE);
