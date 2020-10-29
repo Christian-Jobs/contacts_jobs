@@ -433,7 +433,7 @@ class Job extends ContentEntityBase implements JobInterface {
       ])
       ->setDisplayConfigurable('form', TRUE)
       ->setDisplayConfigurable('view', TRUE)
-      ->setRequired(TRUE);
+      ->setRequired(FALSE);
 
     $fields['promoted_end'] = BaseFieldDefinition::create('timestamp')
       ->setLabel(new TranslatableMarkup('Promoted End'))
@@ -449,7 +449,7 @@ class Job extends ContentEntityBase implements JobInterface {
       ])
       ->setDisplayConfigurable('form', TRUE)
       ->setDisplayConfigurable('view', TRUE)
-      ->setRequired(TRUE);
+      ->setRequired(FALSE);
 
     $fields['organisation'] = BaseFieldDefinition::create('entity_reference')
       ->setLabel(new TranslatableMarkup('Organisation'))
