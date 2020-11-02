@@ -37,7 +37,7 @@ class JobListBuilder extends EntityListBuilder {
 
     $operations['view'] = [
       'title' => $this->t('View'),
-      'url' => $this->ensureDestination($entity->toUrl('canonical')),
+      'url' => $entity->toUrl('canonical'),
       // Weight of 11 means it goes below edit (which has weight of 10)
       'weight' => 11,
     ];
