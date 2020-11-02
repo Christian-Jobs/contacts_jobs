@@ -58,7 +58,7 @@ trait JobPostingFlowFormTrait {
     }
 
     // Ensure our active step is valid and show a not found if it's not.
-    if ($step = $this->flowManager->getActiveStep()) {
+    if ($this->steps && $step = $this->flowManager->getActiveStep()) {
       if (!isset($this->steps->getSteps()[$step])) {
         throw new NotFoundHttpException('Invalid active step for workflow.');
       }
