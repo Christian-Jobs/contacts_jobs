@@ -44,7 +44,7 @@ class SalaryDefault extends WidgetBase {
 
     $element['min'] = [
       '#type' => 'number',
-      '#attributes' => ['step' => '.01'],
+      '#step' => '.01',
       '#title' => $this->t('Minimum'),
       '#title_display' => 'invisible',
       '#size' => 10,
@@ -55,7 +55,7 @@ class SalaryDefault extends WidgetBase {
     ];
     $element['max'] = [
       '#type' => 'number',
-      '#attributes' => ['step' => '.01'],
+      '#step' => '.01',
       '#title' => $this->t('Maximum'),
       '#title_display' => 'invisible',
       '#size' => 10,
