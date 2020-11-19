@@ -2,7 +2,9 @@
 
 namespace Drupal\contacts_jobs\Plugin\Field\FieldFormatter;
 
-use Drupal\Core\Field\FieldItemListInterface;
+use Drupal\commerce_price\Price;
+use Drupal\Component\Render\FormattableMarkup;
+use Drupal\contacts_jobs\Plugin\Field\FieldType\SalaryItem;
 
 /**
  * The salary minimal formatter.
@@ -15,81 +17,60 @@ use Drupal\Core\Field\FieldItemListInterface;
  *   }
  * )
  */
-class SalaryMinimal extends SalaryDefault {
+class SalaryMinimal extends SalaryBase {
 
   /**
-   * Builds a renderable array for a field value.
-   *
-   * @param \Drupal\Core\Field\FieldItemListInterface $items
-   *   The field values to be rendered.
-   * @param string $langcode
-   *   The language that should be used to render the field.
-   *
-   * @return array
-   *   A renderable array for $items, as an array of child elements keyed by
-   *   consecutive numeric indexes starting from 0.
+   * {@inheritdoc}
    */
-  public function viewElements(FieldItemListInterface $items, $langcode) {
-    $elements = [];
+  protected function formatAmount(Price $amount): string {
+    $formatted = parent::formatAmount($amount);
 
-    foreach ($items as $delta => $item) {
-      $min_formatted = $item->min . $item->currency_code;
-      $max_formatted = $item->max . $item->currency_code;
+    // Swap out thousands for K shorthand. Pattern matches both formatted and
+    // unformatted numbers.
+    $formatted = preg_replace('#,?000(\.00)?(\s|$)#', 'K$2', $formatted);
 
-      if (\Drupal::moduleHandler()->moduleExists('commerce_price')) {
-        /** @var \CommerceGuys\Intl\Formatter\CurrencyFormatterInterface $currency_formatter */
-        $currency_formatter = \Drupal::service('commerce_price.currency_formatter');
-        $options = [
-          'minimum_fraction_digits' => 0,
-          'rounding_mode' => PHP_ROUND_HALF_UP,
-        ];
-        $min_formatted = str_replace(',000', 'K', $currency_formatter->format($item->min ?: '0', $item->currency_code, $options));
-        $max_formatted = str_replace(',000', 'K', $currency_formatter->format($item->max ?: '0', $item->currency_code, $options));
-      }
+    return $formatted;
+  }
 
-      if ($item->min == '0') {
-        $elements[$delta] = [
-          '#type' => 'inline_template',
-          '#template' => '<={{ max }} {{ type }}',
-          '#context' => [
-            'max' => $max_formatted,
-            'type' => $item->type,
-          ],
-        ];
-      }
-      elseif ($item->max == '0') {
-        $elements[$delta] = [
-          '#type' => 'inline_template',
-          '#template' => '{{ min }}+ {{ type }}',
-          '#context' => [
-            'min' => $min_formatted,
-            'type' => $item->type,
-          ],
-        ];
-      }
-      elseif ($item->min != $item->max) {
-        // The text value has no text format assigned to it, so the user input
-        // should equal the output, including newlines.
-        $elements[$delta] = [
-          '#type' => 'inline_template',
-          '#template' => '{{ min }} - {{ max }} {{ type }}',
-          '#context' => [
-            'min' => $min_formatted,
-            'max' => $max_formatted,
-            'type' => $item->type,
-          ],
-        ];
-      }
-      else {
-        $elements[$delta] = [
-          '#type' => 'inline_template',
-          '#template' => '{{ value|nl2br }}',
-          '#context' => ['value' => $item->desc],
-        ];
-      }
-    }
+  /**
+   * {@inheritdoc}
+   */
+  protected function formatSingle(Price $amount, string $type): string {
+    return new FormattableMarkup('@amount @type', [
+      '@amount' => $this->formatAmount($amount),
+      '@type' => SalaryItem::getSalaryTypeOptions(TRUE)[$type],
+    ]);
+  }
 
-    return $elements;
+  /**
+   * {@inheritdoc}
+   */
+  protected function formatMin(Price $amount, string $type): string {
+    return new FormattableMarkup('@amount+ @type', [
+      '@amount' => $this->formatAmount($amount),
+      '@type' => SalaryItem::getSalaryTypeOptions(TRUE)[$type],
+    ]);
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  protected function formatMax(Price $amount, string $type): string {
+    return new FormattableMarkup('<=@amount @type', [
+      '@amount' => $this->formatAmount($amount),
+      '@type' => SalaryItem::getSalaryTypeOptions(TRUE)[$type],
+    ]);
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  protected function formatRange(Price $min, Price $max, string $type): string {
+    return new FormattableMarkup('@min - @max @type', [
+      '@min' => $this->formatAmount($min),
+      '@max' => $this->formatAmount($max),
+      '@type' => SalaryItem::getSalaryTypeOptions(TRUE)[$type],
+    ]);
   }
 
 }

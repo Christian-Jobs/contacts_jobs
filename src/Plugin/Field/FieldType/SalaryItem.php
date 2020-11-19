@@ -2,6 +2,7 @@
 
 namespace Drupal\contacts_jobs\Plugin\Field\FieldType;
 
+use Drupal\commerce_price\Price;
 use Drupal\contacts_jobs\Plugin\Field\AnnualEquivalentSalaryComputed;
 use Drupal\Core\Field\FieldItemBase;
 use Drupal\Core\Field\FieldStorageDefinitionInterface;
@@ -21,6 +22,12 @@ use Drupal\Core\TypedData\DataDefinition;
  * )
  *
  * @package Drupal\contacts_jobs\Plugin\Field\FieldType
+ *
+ * @property string $min
+ * @property string $max
+ * @property string $currency_code
+ * @property string $type
+ * @property string $desc
  */
 class SalaryItem extends FieldItemBase {
 
@@ -248,6 +255,40 @@ class SalaryItem extends FieldItemBase {
    */
   public static function mainPropertyName() {
     return NULL;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function isEmpty() {
+    // No currency code or zero for both min and max means empty.
+    return !$this->currency_code || ($this->getMin()->isZero() && $this->getMax()->isZero());
+  }
+
+  /**
+   * Get the minimum salary, if any.
+   *
+   * @return \Drupal\commerce_price\Price|null
+   *   The minimum salary, if any.
+   */
+  public function getMin(): ?Price {
+    if (!$this->currency_code) {
+      return NULL;
+    }
+    return new Price($this->min ?? '0', $this->currency_code);
+  }
+
+  /**
+   * Get the maximum salary, if any.
+   *
+   * @return \Drupal\commerce_price\Price|null
+   *   The maximum salary, if any.
+   */
+  public function getMax(): ?Price {
+    if (!$this->currency_code) {
+      return NULL;
+    }
+    return new Price($this->max ?? '0', $this->currency_code);
   }
 
 }
