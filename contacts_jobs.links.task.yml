@@ -23,7 +23,8 @@ contacts_jobs.job_withdraw:
 entity.contacts_job.collection:
   route_name: entity.contacts_job.collection
   base_route: system.admin_content
-  title: 'Job Board'
+  title: 'Jobs'
+  weight: 5
 
 # Job type task definitions.
 entity.contacts_job_type.edit_form:
