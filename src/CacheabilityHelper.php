@@ -116,7 +116,7 @@ class CacheabilityHelper {
         $times[] = $value;
       }
     }
-    $time = min($times);
+    $time = $times ? min($times) : CacheBackendInterface::CACHE_PERMANENT;
 
     // Cache and return the time.
     $this->cache->set($cache_key, $time, $time, ['contacts_job_list']);
