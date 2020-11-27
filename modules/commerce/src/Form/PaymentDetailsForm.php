@@ -2,6 +2,7 @@
 
 namespace Drupal\contacts_jobs_commerce\Form;
 
+use Drupal\commerce_order\Entity\OrderInterface;
 use Drupal\commerce_payment\Entity\PaymentGatewayInterface;
 use Drupal\commerce_payment\PaymentOption;
 use Drupal\commerce_payment\Plugin\Commerce\PaymentGateway\SupportsCreatingPaymentMethodsInterface;
@@ -512,14 +513,27 @@ class PaymentDetailsForm extends FormBase {
   }
 
   /**
+   * Get the job this form is form.
+   *
+   * @return \Drupal\contacts_jobs\Entity\JobInterface
+   *   The job entity.
+   */
+  public function getJob(): JobInterface {
+    return $this->job;
+  }
+
+  /**
    * Get the order for the job.
    *
    * @param \Drupal\contacts_jobs\Entity\JobInterface $job
    *   The job.
+   *
+   * @return \Drupal\commerce_order\Entity\OrderInterface|null
+   *   The order.
    */
-  protected function getOrderForJob(JobInterface $job): void {
+  public function getOrderForJob(JobInterface $job): ?OrderInterface {
     if ($this->order) {
-      return;
+      return $this->order;
     }
 
     $storage = $this->entityTypeManager
@@ -544,7 +558,7 @@ class PaymentDetailsForm extends FormBase {
       $variation = $event->getProductVariation();
       // Don't create the order if there isn't a variation.
       if (!$variation) {
-        return;
+        return NULL;
       }
 
       $this->order = $storage->create([
@@ -577,6 +591,8 @@ class PaymentDetailsForm extends FormBase {
     // Ensure the current user is set correctly as it could have been created
     // and abandoned by another user.
     $this->order->set('cj_placed_by', $this->currentUser->id());
+
+    return $this->order;
   }
 
   /**
