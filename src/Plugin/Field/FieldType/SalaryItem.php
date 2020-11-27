@@ -275,7 +275,7 @@ class SalaryItem extends FieldItemBase {
     if (!$this->currency_code) {
       return NULL;
     }
-    return new Price($this->min ?? '0', $this->currency_code);
+    return new Price($this->min ?: '0', $this->currency_code);
   }
 
   /**
@@ -288,7 +288,7 @@ class SalaryItem extends FieldItemBase {
     if (!$this->currency_code) {
       return NULL;
     }
-    return new Price($this->max ?? '0', $this->currency_code);
+    return new Price($this->max ?: '0', $this->currency_code);
   }
 
 }
