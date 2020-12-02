@@ -46,7 +46,6 @@ use Drupal\user\UserInterface;
  *     "uuid" = "uuid",
  *     "uid" = "uid",
  *     "langcode" = "langcode",
- *     "status" = "status",
  *   },
  *   links = {
  *     "collection" = "/admin/content/jobboard",
@@ -523,6 +522,35 @@ class Job extends ContentEntityBase implements JobInterface {
     return Cache::mergeTags($tags, [
       'contacts_job:user:' . $this->getOwnerId(),
     ]);
+  }
+
+  /**
+   * {@inheritdoc}
+   *
+   * Include the scheduled changes for the changed time.
+   */
+  public function getChangedTime() {
+    $values = [
+      // The last modification of the entity.
+      $this->get('changed')->value,
+      // The closing date.
+      $this->getClosingTime(),
+      // The publish start/end.
+      $this->getPublishStartTime(),
+      $this->getPromotedEndTime(),
+      // The promoted start/end.
+      $this->getPromotedStartTime(),
+      $this->getPromotedEndTime(),
+    ];
+
+    // Remove anything empty or in the future.
+    $now = \Drupal::time()->getRequestTime();
+    $values = array_filter($values, function ($time) use ($now) {
+      return $time && $time <= $now;
+    });
+
+    // Return the max modification time.
+    return max($values);
   }
 
 }
