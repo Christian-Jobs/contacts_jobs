@@ -6,7 +6,6 @@ use Drupal\contacts_jobs\Entity\JobInterface;
 use Drupal\contacts_jobs\InvalidWorkflowException;
 use Drupal\Core\Url;
 use Symfony\Component\HttpFoundation\RedirectResponse;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * Trait for common job posting flow form functionality.
@@ -57,10 +56,13 @@ trait JobPostingFlowFormTrait {
       return new RedirectResponse(Url::fromRoute('user.page')->toString());
     }
 
-    // Ensure our active step is valid and show a not found if it's not.
+    // Ensure our active step is valid and redirect to the first step if it's
+    // not found.
     if ($this->steps && $step = $this->flowManager->getActiveStep()) {
-      if (!isset($this->steps->getSteps()[$step])) {
-        throw new NotFoundHttpException('Invalid active step for workflow.');
+      $steps = $this->steps->getSteps();
+      if (!isset($steps[$step])) {
+        $first_step = reset($steps);
+        return new RedirectResponse(Url::fromRoute($first_step->routeName, $first_step->routeParameters)->toString());
       }
     }
 

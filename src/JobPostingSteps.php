@@ -16,7 +16,7 @@ class JobPostingSteps implements RefinableCacheableDependencyInterface, \Countab
   /**
    * An array of steps to use.
    *
-   * @var array
+   * @var \Drupal\contacts_jobs\JobPostingStep[]
    */
   protected $steps = [];
 
@@ -30,7 +30,7 @@ class JobPostingSteps implements RefinableCacheableDependencyInterface, \Countab
   /**
    * Get the steps for the job posting.
    *
-   * @return array
+   * @return \Drupal\contacts_jobs\JobPostingStep[]
    *   A sorted array of steps.
    */
   public function getSteps(): array {
