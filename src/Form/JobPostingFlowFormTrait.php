@@ -62,7 +62,12 @@ trait JobPostingFlowFormTrait {
       $steps = $this->steps->getSteps();
       if (!isset($steps[$step])) {
         $first_step = reset($steps);
-        return new RedirectResponse(Url::fromRoute($first_step->routeName, $first_step->routeParameters)->toString());
+        $url = Url::fromRoute($first_step->routeName, $first_step->routeParameters);
+        $request = $this->getRequest();
+        if ($request->query->count()) {
+          $url->setOption('query', $request->query->all());
+        }
+        return new RedirectResponse($url->toString());
       }
     }
 
