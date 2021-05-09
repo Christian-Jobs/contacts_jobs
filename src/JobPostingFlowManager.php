@@ -133,6 +133,7 @@ class JobPostingFlowManager {
     $event = new JobPostingFlowEvent($workflow, $this->getActiveStep(), $job, $organisation);
 
     // Set up the default steps.
+    $route_name = $this->routeMatch->getRouteName();
     if ($workflow === 'post') {
       $route_name = $job && !$job->isNew() ?
         'entity.contacts_job.post_existing_form' :
