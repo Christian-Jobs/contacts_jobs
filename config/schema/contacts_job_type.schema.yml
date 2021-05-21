@@ -10,3 +10,14 @@ contacts_jobs.contacts_job_type.*:
       label: 'Label'
     uuid:
       type: string
+
+views.filter.contacts_jobs_salary:
+  type: views.filter.search_api_numeric
+  label: 'Annual equivalent salary'
+
+views.filter_value.contacts_jobs_salary:
+  type: views.filter_value.search_api_numeric
+  mapping:
+    type:
+      type: string
+      label: 'Type'
