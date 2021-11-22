@@ -33,6 +33,7 @@ class JobListBuilder extends EntityListBuilder {
    * {@inheritdoc}
    */
   protected function getDefaultOperations(EntityInterface $entity) {
+    /** @var \Drupal\contacts_jobs\Entity\JobInterface $entity */
     $operations = parent::getDefaultOperations($entity);
 
     $operations['view'] = [
@@ -42,11 +43,14 @@ class JobListBuilder extends EntityListBuilder {
       'weight' => 11,
     ];
 
-    $operations['publish'] = [
-      'title' => $this->t('Publish'),
-      'weight' => 13,
-      'url' => $this->ensureDestination($entity->toUrl('publish-form')),
-    ];
+    // Only allow publish if it has never been published.
+    if (!$entity->getPublishStartTime()) {
+      $operations['publish'] = [
+        'title' => $this->t('Publish'),
+        'weight' => 13,
+        'url' => $this->ensureDestination($entity->toUrl('publish-form')),
+      ];
+    }
 
     return $operations;
   }
