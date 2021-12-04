@@ -5,6 +5,7 @@
  * Install and update hooks for Contacts Jobs Commerce.
  */
 
+use Drupal\contacts_jobs_commerce\FieldHelper;
 use Drupal\entity\BundleFieldDefinition;
 
 /**
@@ -15,49 +16,9 @@ function contacts_jobs_commerce_install($is_syncing) {
     return;
   }
 
-  $definitions['cj_placed_by'] = BundleFieldDefinition::create('entity_reference')
-    ->setName('cj_placed_by')
-    ->setTargetEntityTypeId('commerce_order')
-    ->setTargetBundle('contacts_job')
-    ->setLabel('Placed by')
-    ->setRequired(TRUE)
-    ->setDisplayConfigurable('form', FALSE)
-    ->setDisplayConfigurable('view', TRUE)
-    ->setSetting('target_type', 'user')
-    ->setSetting('handler', 'search_api')
-    ->setSetting('handler_settings', [
-      'index' => 'contacts_index',
-      'conditions' => [['roles', 'crm_indiv']],
-    ]);
-
-  $definitions['cj_post_duration'] = BundleFieldDefinition::create('string')
-    ->setName('cj_post_duration')
-    ->setTargetEntityTypeId('commerce_product')
-    ->setTargetBundle('contacts_job_posting')
-    ->setLabel('Posting duration')
-    ->setRequired(TRUE)
-    ->setDefaultValue('P3M')
-    ->setSetting('max_length', 31)
-    ->setDisplayConfigurable('form', TRUE)
-    ->setDisplayOptions('form', ['type' => 'hidden'])
-    ->setDisplayConfigurable('view', TRUE)
-    ->setDisplayOptions('view', ['type' => 'hidden']);
-
-  $definitions['cj_promoted_duration'] = BundleFieldDefinition::create('string')
-    ->setName('cj_promoted_duration')
-    ->setTargetEntityTypeId('commerce_product')
-    ->setLabel('Promoted duration')
-    ->setRequired(FALSE)
-    ->setDefaultValue('')
-    ->setSetting('max_length', 31)
-    ->setDisplayConfigurable('form', TRUE)
-    ->setDisplayOptions('form', ['type' => 'hidden'])
-    ->setDisplayConfigurable('view', TRUE)
-    ->setDisplayOptions('view', ['type' => 'hidden']);
-
   $definition_manager = \Drupal::entityDefinitionUpdateManager();
   $definition_listener = \Drupal::service('field_definition.listener');
-  foreach ($definitions as $definition) {
+  foreach (FieldHelper::getBundleFieldDefinitions() as $definition) {
     $definition_manager
       ->installFieldStorageDefinition(
         $definition->getName(),
@@ -118,6 +79,7 @@ function contacts_jobs_commerce_update_8002() {
   $definitions['cj_promoted_duration'] = BundleFieldDefinition::create('string')
     ->setName('cj_promoted_duration')
     ->setTargetEntityTypeId('commerce_product')
+    ->setTargetBundle('contacts_job_posting')
     ->setLabel('Promoted duration')
     ->setRequired(FALSE)
     ->setDefaultValue('')

@@ -36,8 +36,15 @@ class DefaultJobProductSubscriber implements EventSubscriberInterface {
    */
   public function getOnlyJob(JobProductVariationEvent $event) {
     $storage = $this->entityTypeManager->getStorage('commerce_product');
-    $ids = $storage->getQuery()
+    $query = $storage->getQuery();
+    $ids = $query
       ->condition('type', 'contacts_job_posting')
+      ->condition('status', TRUE)
+      ->condition(
+        $query->orConditionGroup()
+          ->condition('cj_allowed_workflows', $event->getWorkflow())
+          ->notExists('cj_allowed_workflows')
+      )
       ->range(0, 2)
       ->execute();
 

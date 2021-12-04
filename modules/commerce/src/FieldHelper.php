@@ -2,6 +2,8 @@
 
 namespace Drupal\contacts_jobs_commerce;
 
+use Drupal\Core\Field\FieldStorageDefinitionInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\entity\BundleFieldDefinition;
 
 /**
@@ -65,6 +67,23 @@ class FieldHelper {
         ->setRequired(FALSE)
         ->setDefaultValue('')
         ->setSetting('max_length', 31)
+        ->setDisplayConfigurable('form', TRUE)
+        ->setDisplayOptions('form', ['type' => 'hidden'])
+        ->setDisplayConfigurable('view', TRUE)
+        ->setDisplayOptions('view', ['type' => 'hidden']);
+
+      $definitions['cj_allowed_workflows'] = BundleFieldDefinition::create('list_string')
+        ->setName('cj_allowed_workflows')
+        ->setTargetEntityTypeId('commerce_product')
+        ->setTargetBundle($bundle)
+        ->setLabel('Allowed workflows')
+        ->setDescription('The workflows this product is available for. If non are selected, it will be available for all.')
+        ->setRequired(FALSE)
+        ->setCardinality(FieldStorageDefinitionInterface::CARDINALITY_UNLIMITED)
+        ->setSetting('allowed_values', [
+          'post' => new TranslatableMarkup('New job posting'),
+          'repost' => new TranslatableMarkup('Extensions'),
+        ])
         ->setDisplayConfigurable('form', TRUE)
         ->setDisplayOptions('form', ['type' => 'hidden'])
         ->setDisplayConfigurable('view', TRUE)
