@@ -145,6 +145,14 @@ class PaymentDetailsForm extends FormBase {
   public function buildForm(array $form, FormStateInterface $form_state, JobInterface $contacts_job = NULL, RouteMatchInterface $route_match = NULL) {
     $form['#id'] = 'job-payment-form';
     $form['#parents'] = [];
+    $form['actions'] = [
+      '#type' => 'actions',
+      'submit' => [
+        '#type' => 'submit',
+        '#submit' => ['::submitForm'],
+        '#button_type' => 'primary',
+      ],
+    ];
 
     if (!$contacts_job) {
       throw new \InvalidArgumentException('Job is required for the payment form.');
@@ -176,6 +184,13 @@ class PaymentDetailsForm extends FormBase {
         '@price' => $this->currencyFormatter->format($price->getNumber(), $price->getCurrencyCode()),
       ]),
     ];
+
+    if (!$this->order->getBalance()->isPositive()) {
+      $this->flowManager->actions($form['actions'], $form, $form_state, $this->steps, $this->job);
+      // Overwrite the main action.
+      $form['actions']['submit']['#button_type'] = 'primary';
+      return $form;
+    }
 
     /** @var \Drupal\commerce_payment\PaymentGatewayStorageInterface $payment_gateway_storage */
     $payment_gateway_storage = $this->entityTypeManager->getStorage('commerce_payment_gateway');
@@ -229,21 +244,17 @@ class PaymentDetailsForm extends FormBase {
 
     $default_payment_gateway_id = $default_option->getPaymentGatewayId();
     $payment_gateway = $payment_gateways[$default_payment_gateway_id];
-    if ($payment_gateway->getPlugin() instanceof SupportsStoredPaymentMethodsInterface) {
+    $payment_gateway_plugin = $payment_gateway->getPlugin();
+    if ($payment_gateway_plugin instanceof SupportsStoredPaymentMethodsInterface) {
       $form = $this->buildPaymentMethodForm($form, $form_state, $default_option);
     }
-    else {
+    elseif ($payment_gateway_plugin->collectsBillingInformation()) {
       $form = $this->buildBillingProfileForm($form, $form_state);
     }
 
-    $form['actions'] = ['#type' => 'actions'];
     $this->flowManager->actions($form['actions'], $form, $form_state, $this->steps, $this->job);
     // Overwrite the main action.
-    $form['actions']['submit'] = [
-      '#type' => 'submit',
-      '#value' => $this->t('Make payment'),
-      '#button_type' => 'primary',
-    ];
+    $form['actions']['submit']['#value'] = $this->t('Make payment');
 
     return $form;
   }
@@ -416,17 +427,27 @@ class PaymentDetailsForm extends FormBase {
    * {@inheritdoc}
    */
   public function submitForm(array &$form, FormStateInterface $form_state) {
+    // Set the job on form state for the workflow manager.
+    $form_state->set('job', $this->job);
+    // Ensure the same object is set against the order for any transition events
+    // or hooks that modify the job.
+    $this->order->set('contacts_job', $this->job);
+
     $billing_profile = NULL;
     if (isset($form['billing_information'])) {
       /** @var \Drupal\commerce\Plugin\Commerce\InlineForm\EntityInlineFormInterface $inline_form */
       $inline_form = $form['billing_information']['#inline_form'];
       /** @var \Drupal\profile\Entity\ProfileInterface $billing_profile */
       $billing_profile = $inline_form->getEntity();
-      if ($this->order->isPaid() || $this->order->getTotalPrice()->isZero()) {
-        $this->order->setBillingProfile($billing_profile);
-        $this->order->save();
-        return;
-      }
+      $this->order->setBillingProfile($billing_profile);
+    }
+
+    // If there is no balance to pay, we don't need to do anything payment
+    // related, so place the order and return early.
+    if ($this->order->isPaid() || $this->order->getTotalPrice()->isZero()) {
+      $this->order->getState()->applyTransitionById('place');
+      $this->order->save();
+      return;
     }
 
     $values = $form_state->getValues();
