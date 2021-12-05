@@ -15,6 +15,11 @@ entity.contacts_job.delete_form:
   title: Delete
   weight: 10
 
+contacts_jobs.repost:
+  route_name: entity.contacts_job.repost_form
+  base_route: entity.contacts_job.canonical
+  class: '\Drupal\contacts_jobs\Plugin\Menu\RepostTask'
+
 contacts_jobs.job_withdraw:
   route_name: entity.contacts_job.withdraw_form
   base_route: entity.contacts_job.canonical

@@ -36,19 +36,52 @@ class JobListBuilder extends EntityListBuilder {
     /** @var \Drupal\contacts_jobs\Entity\JobInterface $entity */
     $operations = parent::getDefaultOperations($entity);
 
+    if ($entity->access('modify')) {
+      // If the job has never been published, show the post form.
+      if (!$entity->getPublishStartTime()) {
+        $operations['post'] = [
+          'title' => $this->t('Post'),
+          'url' => $entity->toUrl('post-existing-form'),
+          'weight' => -10,
+        ];
+      }
+      else {
+        $operations['update'] = [
+          'title' => $this->t('Update'),
+          'url' => $entity->toUrl('update-form'),
+          'weight' => -10,
+        ];
+
+        $operations['extend'] = [
+          'title' => $entity->isPublished() ? $this->t('Extend') : $this->t('Re-post'),
+          'url' => $entity->toUrl('repost-form'),
+          'weight' => -8,
+        ];
+      }
+    }
+
+    if (isset($operations['edit'])) {
+      $operations['edit']['weight'] = -5;
+    }
+
     $operations['view'] = [
       'title' => $this->t('View'),
       'url' => $entity->toUrl('canonical'),
-      // Weight of 11 means it goes below edit (which has weight of 10)
-      'weight' => 11,
     ];
 
-    // Only allow publish if it has never been published.
-    if (!$entity->getPublishStartTime()) {
+    if ($entity->access('publish')) {
       $operations['publish'] = [
         'title' => $this->t('Publish'),
-        'weight' => 13,
+        'weight' => 10,
         'url' => $this->ensureDestination($entity->toUrl('publish-form')),
+      ];
+    }
+
+    if ($entity->access('withdraw')) {
+      $operations['withdraw'] = [
+        'title' => $this->t('Withdraw'),
+        'weight' => 10,
+        'url' => $this->ensureDestination($entity->toUrl('withdraw-form')),
       ];
     }
 

@@ -133,19 +133,32 @@ class JobPostingFlowManager {
     $event = new JobPostingFlowEvent($workflow, $this->getActiveStep(), $job, $organisation);
 
     // Set up the default steps.
-    $route_name = $this->routeMatch->getRouteName();
-    if ($workflow === 'post') {
-      $route_name = $job && !$job->isNew() ?
-        'entity.contacts_job.post_existing_form' :
-        'entity.contacts_job.post_form';
+    switch ($workflow) {
+      case 'post':
+        $route_name = $job && !$job->isNew() ?
+          'entity.contacts_job.post_existing_form' :
+          'entity.contacts_job.post_form';
+        $title = new TranslatableMarkup('Create your job');
+        break;
+
+      case 'repost':
+        $route_name = 'entity.contacts_job.repost_form';
+        $title = new TranslatableMarkup('Update your job');
+        break;
+
+      default:
+        $route_name = $this->routeMatch->getRouteName();
+        $title = new TranslatableMarkup('Update your job');
+        break;
     }
 
     $event->addStep('job', new JobPostingStep(
       $route_name,
-      $workflow === 'post' ?
-        new TranslatableMarkup('Create your job') :
-        new TranslatableMarkup('Edit your job'),
-      -99
+      $title,
+      -99,
+      NULL,
+      NULL,
+      ['workflow' => $workflow],
     ));
 
     if ($workflow === 'post') {
@@ -158,7 +171,11 @@ class JobPostingFlowManager {
 
       $event->addStep('employer', new JobPostingStep(
         'entity.contacts_job.post_employer_form',
-        $title
+        $title,
+        NULL,
+        NULL,
+        NULL,
+        ['workflow' => $workflow],
       ));
     }
 

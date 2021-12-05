@@ -73,10 +73,19 @@ class OrderSubscriber implements EventSubscriberInterface {
     // Get the posting duration.
     $post_duration = $product->get('cj_post_duration')->value;
 
-    // If the job is already published, extend the publish end by the posting
-    // duration. Otherwise, use now's time.
-    $start_timestamp = ($job->isPublished() ? $job->getPromotedEndTime() : NULL) ?? $this->time->getRequestTime();
-    $job->setPublishStartTime($start_timestamp);
+    // If the job is already published, and the publish end is in the future,
+    // extend the publish end by the posting duration. Otherwise, use now's
+    // time.
+    if ($job->isPublished() && $job->getPublishEndTime() > $this->time->getRequestTime()) {
+      $start_timestamp = $job->getPublishEndTime();
+    }
+    else {
+      $start_timestamp = $this->time->getRequestTime();
+    }
+
+    if (!$job->getPublishStartTime()) {
+      $job->setPublishStartTime($start_timestamp);
+    }
 
     $end = DrupalDateTime::createFromTimestamp($start_timestamp)
       ->add(new \DateInterval($post_duration));

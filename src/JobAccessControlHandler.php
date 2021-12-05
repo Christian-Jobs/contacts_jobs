@@ -28,12 +28,14 @@ class JobAccessControlHandler extends EntityAccessControlHandler {
         }
         return AccessResult::allowedIfHasPermission($account, 'view published job entities');
 
+      // Back end only operation to publish jobs.
       case 'publish':
-        return AccessResult::allowedIfHasPermission($account, 'edit job entities');
+        return AccessResult::allowedIfHasPermission($account, 'edit job entities')
+          ->orIf(AccessResult::forbiddenIf($entity->getPublishStartTime()));
 
+      // Either staff or the submitter can withdraw active jobs.
       case 'withdraw':
-        // Either staff or the submitter can withdraw.
-        if (!$entity->getPublishEndTime() || $entity->isWithdrawn()) {
+        if (!$entity->isPublished()) {
           return AccessResult::forbidden()->setCacheMaxAge(0);
         }
         return AccessResult::allowedIfHasPermission($account, 'edit job entities')
@@ -41,12 +43,14 @@ class JobAccessControlHandler extends EntityAccessControlHandler {
             ->andIf(AccessResult::allowedIf($entity->getOwnerId() == $account->id())))
           ->setCacheMaxAge(0);
 
+      // Update is an administrative operation. Modify is the front end version.
       case 'update':
-        // Users with the edit job permission can edit jobs, or if they were
-        // the person who created the job originally.
-        return AccessResult::allowedIfHasPermission($account, 'edit job entities')
-          ->orIf(AccessResult::allowedIfHasPermission($account, 'edit own job entities')
-            ->andIf(AccessResult::allowedIf($entity->getOwnerId() == $account->id())));
+        return AccessResult::allowedIfHasPermission($account, 'edit job entities');
+
+      // Modify is only allowed for the owner.
+      case 'modify':
+        return AccessResult::allowedIfHasPermission($account, 'edit own job entities')
+          ->andIf(AccessResult::allowedIf($entity->getOwnerId() == $account->id()));
 
       case 'delete':
         return AccessResult::allowedIfHasPermission($account, 'delete job entities');

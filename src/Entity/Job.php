@@ -176,7 +176,10 @@ class Job extends ContentEntityBase implements JobInterface {
       return FALSE;
     }
     $end = $this->getPublishEndTime();
-    return ($start < time() && ($end > time() || is_null($end))) ? TRUE : FALSE;
+
+    $now = \Drupal::service('datetime.time')->getRequestTime();
+
+    return ($start < $now && ($end > $now || is_null($end))) ? TRUE : FALSE;
   }
 
   /**

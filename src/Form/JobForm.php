@@ -2,6 +2,8 @@
 
 namespace Drupal\contacts_jobs\Form;
 
+use Drupal\Component\Render\MarkupInterface;
+use Drupal\contacts_jobs\Entity\JobInterface;
 use Drupal\Core\Entity\ContentEntityForm;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
@@ -34,6 +36,27 @@ class JobForm extends ContentEntityForm {
     $form->currentUser = $container->get('current_user');
     $form->setMessenger($container->get('messenger'));
     return $form;
+  }
+
+  /**
+   * Page title callback for the repost form.
+   *
+   * @param \Drupal\contacts_jobs\Entity\JobInterface $contacts_job
+   *   The job being reposted.
+   *
+   * @return \Drupal\Component\Render\MarkupInterface
+   *   The page title.
+   */
+  public function repostTitle(JobInterface $contacts_job): MarkupInterface {
+    if ($contacts_job->isPublished()) {
+      return new TranslatableMarkup('Extend @title', ['@title' => $contacts_job->label()]);
+    }
+    elseif ($contacts_job->getPublishStartTime()) {
+      return new TranslatableMarkup('Re-post @title', ['@title' => $contacts_job->label()]);
+    }
+    else {
+      return new TranslatableMarkup('Post @title', ['@title' => $contacts_job->label()]);
+    }
   }
 
   /**

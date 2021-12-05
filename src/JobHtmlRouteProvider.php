@@ -2,6 +2,7 @@
 
 namespace Drupal\contacts_jobs;
 
+use Drupal\contacts_jobs\Form\JobForm;
 use Drupal\Core\Entity\EntityTypeInterface;
 use Drupal\Core\Entity\Routing\AdminHtmlRouteProvider;
 use Symfony\Component\Routing\Route;
@@ -190,7 +191,7 @@ class JobHtmlRouteProvider extends AdminHtmlRouteProvider {
           'workflow' => 'edit',
           'step' => 'job',
         ])
-        ->setRequirement('_entity_access', "{$entity_type_id}.update")
+        ->setRequirement('_entity_access', "{$entity_type_id}.modify")
         ->setOption('parameters', [
           $entity_type_id => ['type' => 'entity:' . $entity_type_id],
         ]);
@@ -219,11 +220,11 @@ class JobHtmlRouteProvider extends AdminHtmlRouteProvider {
       $route
         ->setDefaults([
           '_entity_form' => "{$entity_type_id}.{$operation}",
-          '_title' => 'Repost job',
+          '_title_callback' => JobForm::class . '::repostTitle',
           'workflow' => 'repost',
           'step' => 'job',
         ])
-        ->setRequirement('_entity_access', "{$entity_type_id}.update")
+        ->setRequirement('_entity_access', "{$entity_type_id}.modify")
         ->setOption('parameters', [
           $entity_type_id => ['type' => 'entity:' . $entity_type_id],
         ]);

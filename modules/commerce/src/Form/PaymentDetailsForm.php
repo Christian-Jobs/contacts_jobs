@@ -253,8 +253,10 @@ class PaymentDetailsForm extends FormBase {
     }
 
     $this->flowManager->actions($form['actions'], $form, $form_state, $this->steps, $this->job);
-    // Overwrite the main action.
+    // Overwrite the main action label and submit handlers as job publishing
+    // is handled by the order paid event..
     $form['actions']['submit']['#value'] = $this->t('Make payment');
+    $form['actions']['submit']['#submit'] = ['::submitForm'];
 
     return $form;
   }
@@ -568,20 +570,20 @@ class PaymentDetailsForm extends FormBase {
     /** @var \Drupal\commerce_order\Entity\OrderInterface|false $this->order */
     $this->order = reset($orders);
 
-    if (!$this->order) {
-      // Trigger the product variation event to determine what to use.
-      $event = new JobProductVariationEvent(
-        $job,
-        $this->flowManager->getActiveWorkflow(),
-        $this->entityTypeManager->getStorage('commerce_product')
-      );
-      $this->eventDispatcher->dispatch($event::NAME, $event);
-      $variation = $event->getProductVariation();
-      // Don't create the order if there isn't a variation.
-      if (!$variation) {
-        return NULL;
-      }
+    // Trigger the product variation event to determine what to use.
+    $event = new JobProductVariationEvent(
+      $job,
+      $this->flowManager->getActiveWorkflow(),
+      $this->entityTypeManager->getStorage('commerce_product')
+    );
+    $this->eventDispatcher->dispatch($event::NAME, $event);
+    $variation = $event->getProductVariation();
+    // Don't create the order if there isn't a variation.
+    if (!$variation) {
+      return NULL;
+    }
 
+    if (!$this->order) {
       $this->order = $storage->create([
         'type' => 'contacts_job',
         'store_id' => $this->getStoreId(),
@@ -607,6 +609,17 @@ class PaymentDetailsForm extends FormBase {
       $order_item->save();
       $this->order->addItem($order_item);
       $this->order->save();
+    }
+    else {
+      $order_item = $this->order->get('order_items')->get(0)->entity;
+      if ($order_item->getPurchasedEntityId() != $variation->id()) {
+        $order_item->set('purchased_entity', $variation->id());
+        if ($price = $variation->getPrice()) {
+          $order_item->setUnitPrice($price);
+        }
+        $order_item->save();
+        $this->order->recalculateTotalPrice()->save();
+      }
     }
 
     // Ensure the current user is set correctly as it could have been created
