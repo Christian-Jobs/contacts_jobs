@@ -5,7 +5,7 @@ contacts_jobs_commerce.contacts_job.payment:
     _title: 'Pay for you Job advert'
     step: payment
   requirements:
-    _entity_access: 'contacts_job.update'
+    _entity_access: 'contacts_job.modify'
   options:
     parameters:
       contacts_job:
@@ -18,7 +18,7 @@ contacts_jobs_commerce.contacts_job.payment_process:
     _title: 'Pay for you Job advert'
     step: payment
   requirements:
-    _entity_access: 'contacts_job.update'
+    _entity_access: 'contacts_job.modify'
   options:
     parameters:
       contacts_job:

@@ -158,7 +158,7 @@ class JobHtmlRouteProvider extends AdminHtmlRouteProvider {
           'workflow' => 'post',
           'step' => 'job',
         ])
-        ->setRequirement('_entity_access', "{$entity_type_id}.update")
+        ->setRequirement('_entity_access', "{$entity_type_id}.modify")
         ->setOption('parameters', [
           $entity_type_id => ['type' => 'entity:' . $entity_type_id],
         ]);
