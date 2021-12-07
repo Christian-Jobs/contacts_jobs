@@ -145,7 +145,7 @@ class Job extends ContentEntityBase implements JobInterface {
    */
   public function isClosed() {
     $closed = $this->get('closing')->value;
-    return ($closed < time()) ? TRUE : FALSE;
+    return $closed !== NULL && $closed < time();
   }
 
   /**
@@ -179,7 +179,7 @@ class Job extends ContentEntityBase implements JobInterface {
 
     $now = \Drupal::service('datetime.time')->getRequestTime();
 
-    return ($start < $now && ($end > $now || is_null($end))) ? TRUE : FALSE;
+    return $start < $now && ($end > $now || is_null($end));
   }
 
   /**
