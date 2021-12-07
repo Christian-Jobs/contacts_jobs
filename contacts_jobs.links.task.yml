@@ -9,6 +9,11 @@ entity.contacts_job.edit_form:
   base_route: entity.contacts_job.canonical
   title: 'Edit'
 
+entity.contacts_job.update_form:
+  route_name: entity.contacts_job.update_form
+  base_route: entity.contacts_job.canonical
+  title: 'Update'
+
 entity.contacts_job.delete_form:
   route_name:  entity.contacts_job.delete_form
   base_route:  entity.contacts_job.canonical
