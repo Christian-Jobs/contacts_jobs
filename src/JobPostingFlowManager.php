@@ -289,7 +289,10 @@ class JobPostingFlowManager {
     }
     // Otherwise complete by posting the job.
     else {
-      $actions['submit']['#value'] = new TranslatableMarkup('Post my job');
+      $actions['submit']['#value'] = $this->getActiveWorkflow() === 'edit' ?
+        new TranslatableMarkup('Update my job') :
+        new TranslatableMarkup('Post my job');
+      $actions['submit']['#workflow'] = $this->getActiveWorkflow();
       $actions['submit']['#submit'][] = [static::class, 'completeFlow'];
     }
 
@@ -335,10 +338,18 @@ class JobPostingFlowManager {
   public static function completeFlow(array $form, FormStateInterface $form_state) {
     /** @var \Drupal\contacts_jobs\Entity\JobInterface $job */
     $job = $form_state->get('job');
-    $job->setPublishStartTime(\Drupal::time()->getRequestTime());
-    $job->save();
+    $is_edit = $form['actions']['submit']['#workflow'] === 'edit';
 
-    \Drupal::messenger()->addMessage(new TranslatableMarkup('Thank you for posting your job vacancy %job.', ['%job' => $job->label()]));
+    if (!$is_edit && !$job->getPublishStartTime()) {
+      $job->setPublishStartTime(\Drupal::time()->getRequestTime());
+      $job->save();
+    }
+
+    // Change wording on Thank You.
+    \Drupal::messenger()->addMessage($is_edit ?
+      new TranslatableMarkup('Thank you for updating your job vacancy %job.', ['%job' => $job->label()]) :
+      new TranslatableMarkup('Thank you for posting your job vacancy %job.', ['%job' => $job->label()]));
+
     $form_state->setRedirectUrl($job->toUrl());
   }
 
