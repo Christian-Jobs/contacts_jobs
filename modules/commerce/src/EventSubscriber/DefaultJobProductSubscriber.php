@@ -59,7 +59,7 @@ class DefaultJobProductSubscriber implements EventSubscriberInterface {
   public static function getSubscribedEvents() {
     return [
       // Get the default job, running last.
-      JobProductVariationEvent::NAME => ['getOnlyJob', 999],
+      JobProductVariationEvent::NAME => ['getOnlyJob', -999],
     ];
   }
 
