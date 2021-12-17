@@ -17,6 +17,7 @@ use Drupal\contacts_jobs_commerce\Event\JobProductVariationEvent;
 use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Routing\RouteMatchInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\user\UserInterface;
 use Stripe\Customer;
 use Stripe\Exception\ApiErrorException;
@@ -189,6 +190,7 @@ class PaymentDetailsForm extends FormBase {
       $this->flowManager->actions($form['actions'], $form, $form_state, $this->steps, $this->job);
       // Overwrite the main action.
       $form['actions']['submit']['#button_type'] = 'primary';
+      $form['actions']['submit']['#submit'] = ['::submitForm'];
       return $form;
     }
 
@@ -449,6 +451,13 @@ class PaymentDetailsForm extends FormBase {
     if ($this->order->isPaid() || $this->order->getTotalPrice()->isZero()) {
       $this->order->getState()->applyTransitionById('place');
       $this->order->save();
+
+      /** @var \Drupal\contacts_jobs\Entity\JobInterface $job */
+      $job = $this->order->get('contacts_job')->entity;
+      $form_state->setRedirectUrl($job->toUrl());
+
+      $this->messenger()->addMessage(new TranslatableMarkup('Thank you for posting your job vacancy %job.', ['%job' => $job->label()]));
+
       return;
     }
 

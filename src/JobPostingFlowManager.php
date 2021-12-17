@@ -340,8 +340,22 @@ class JobPostingFlowManager {
     $job = $form_state->get('job');
     $is_edit = $form['actions']['submit']['#workflow'] === 'edit';
 
-    if (!$is_edit && !$job->getPublishStartTime()) {
-      $job->setPublishStartTime(\Drupal::time()->getRequestTime());
+    // Don't modify any publish controls if this is an edit.
+    if (!$is_edit) {
+      // Clear the publish end time if it is in the past.
+      if ($job->getPublishEndTime() && $job->getPublishEndTime() < \Drupal::time()->getRequestTime()) {
+        $job->setPublishEndTime(NULL);
+      }
+
+      // If we don't have a publish start time, set it. The end time will be
+      // auto calculated.
+      if (!$job->getPublishStartTime()) {
+        $job->setPublishStartTime(\Drupal::time()->getRequestTime());
+      }
+
+      // Clear the withdrawn status.
+      $job->setWithdrawn(FALSE);
+
       $job->save();
     }
 

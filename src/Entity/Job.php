@@ -151,14 +151,14 @@ class Job extends ContentEntityBase implements JobInterface {
   /**
    * {@inheritdoc}
    */
-  public function getClosingTime() {
-    return $this->get('closing')->value;
+  public function getClosingTime(): ?int {
+    return (int) $this->get('closing')->value;
   }
 
   /**
    * {@inheritdoc}
    */
-  public function setClosingTime($timestamp) {
+  public function setClosingTime(?int $timestamp) {
     $this->set('closing', $timestamp);
     return $this;
   }
@@ -185,14 +185,14 @@ class Job extends ContentEntityBase implements JobInterface {
   /**
    * {@inheritdoc}
    */
-  public function getPublishStartTime() {
-    return $this->get('publish_start')->value;
+  public function getPublishStartTime(): ?int {
+    return (int) $this->get('publish_start')->value;
   }
 
   /**
    * {@inheritdoc}
    */
-  public function setPublishStartTime($timestamp) {
+  public function setPublishStartTime(?int $timestamp) {
     $this->set('publish_start', $timestamp);
     return $this;
   }
@@ -200,7 +200,7 @@ class Job extends ContentEntityBase implements JobInterface {
   /**
    * {@inheritdoc}
    */
-  public function getPublishEndTime() {
+  public function getPublishEndTime(): ?int {
     if (!$this->getPublishStartTime()) {
       return NULL;
     }
@@ -216,7 +216,7 @@ class Job extends ContentEntityBase implements JobInterface {
   /**
    * {@inheritdoc}
    */
-  public function setPublishEndTime($timestamp) {
+  public function setPublishEndTime(?int $timestamp) {
     $this->set('publish_end', $timestamp);
     return $this;
   }
@@ -236,17 +236,17 @@ class Job extends ContentEntityBase implements JobInterface {
   /**
    * {@inheritdoc}
    */
-  public function getPromotedStartTime() {
+  public function getPromotedStartTime(): ?int {
     if (!$this->isPublished()) {
       return NULL;
     }
-    return $this->get('promoted_start')->value;
+    return (int) $this->get('promoted_start')->value;
   }
 
   /**
    * {@inheritdoc}
    */
-  public function setPromotedStartTime($timestamp) {
+  public function setPromotedStartTime(?int $timestamp) {
     $this->set('promoted_start', $timestamp);
     return $this;
   }
@@ -254,7 +254,7 @@ class Job extends ContentEntityBase implements JobInterface {
   /**
    * {@inheritdoc}
    */
-  public function getPromotedEndTime() {
+  public function getPromotedEndTime(): ?int {
     if (!$this->isPublished() || !$this->getPromotedStartTime()) {
       return NULL;
     }
@@ -262,7 +262,7 @@ class Job extends ContentEntityBase implements JobInterface {
     // Cannot be promoted beyond the publish date, so take a max.
     $times = [$this->getPublishEndTime()];
     if ($end = $this->get('promoted_end')->value) {
-      $times[] = $end;
+      $times[] = (int) $end;
     }
     return min($times);
   }
@@ -270,7 +270,7 @@ class Job extends ContentEntityBase implements JobInterface {
   /**
    * {@inheritdoc}
    */
-  public function setPromotedEndTime($timestamp) {
+  public function setPromotedEndTime(?int $timestamp) {
     $this->set('promoted_end', $timestamp);
     return $this;
   }

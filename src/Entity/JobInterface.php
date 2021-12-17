@@ -55,96 +55,96 @@ interface JobInterface extends ContentEntityInterface, EntityChangedInterface, E
    * Gets the Job closing timestamp.
    *
    * @return int
-   *   Closing timestamp of the Job.
+   *   Closing timestamp of the Job, if there is one.
    */
-  public function getClosingTime();
+  public function getClosingTime(): ?int;
 
   /**
    * Sets the Job closing timestamp.
    *
-   * @param int $timestamp
-   *   The Job closing timestamp.
+   * @param int|null $timestamp
+   *   The Job closing timestamp or NULL to clear.
    *
    * @return \Drupal\contacts_jobs\Entity\JobInterface
    *   The called Job entity.
    */
-  public function setClosingTime($timestamp);
+  public function setClosingTime(?int $timestamp);
 
   /**
    * Gets the Job publish start timestamp.
    *
-   * @return int
-   *   Publish start timestamp of the Job.
+   * @return int|null
+   *   Publish start timestamp of the Job, if there is one.
    */
-  public function getPublishStartTime();
+  public function getPublishStartTime(): ?int;
 
   /**
    * Sets the Job publish start timestamp.
    *
-   * @param int $timestamp
-   *   The Job publish start timestamp.
+   * @param int|null $timestamp
+   *   The Job publish start timestamp or NULL to clear.
    *
    * @return \Drupal\contacts_jobs\Entity\JobInterface
    *   The called Job entity.
    */
-  public function setPublishStartTime($timestamp);
+  public function setPublishStartTime(?int $timestamp);
 
   /**
    * Gets the Job publish end timestamp.
    *
-   * @return int
-   *   Publish end timestamp of the Job.
+   * @return int|null
+   *   Publish end timestamp of the Job, if there is one.
    */
-  public function getPublishEndTime();
+  public function getPublishEndTime(): ?int;
 
   /**
    * Sets the Job publish end timestamp.
    *
-   * @param int $timestamp
-   *   The Job publish end timestamp.
+   * @param int|null $timestamp
+   *   The Job publish end timestamp or NULL to clear.
    *
    * @return \Drupal\contacts_jobs\Entity\JobInterface
    *   The called Job entity.
    */
-  public function setPublishEndTime($timestamp);
+  public function setPublishEndTime(?int $timestamp);
 
   /**
    * Gets the Job promoted start timestamp.
    *
-   * @return int
-   *   Promoted start timestamp of the Job.
+   * @return int|null
+   *   Promoted start timestamp of the Job, if there is one.
    */
-  public function getPromotedStartTime();
+  public function getPromotedStartTime(): ?int;
 
   /**
    * Sets the Job promoted start timestamp.
    *
-   * @param int $timestamp
-   *   The Job promoted start timestamp.
+   * @param int|null $timestamp
+   *   The Job promoted start timestamp or NULL to clear.
    *
    * @return \Drupal\contacts_jobs\Entity\JobInterface
    *   The called Job entity.
    */
-  public function setPromotedStartTime($timestamp);
+  public function setPromotedStartTime(?int $timestamp);
 
   /**
    * Gets the Job promoted end timestamp.
    *
-   * @return int
-   *   Promoted end timestamp of the Job.
+   * @return int|null
+   *   Promoted end timestamp of the Job, if there is one.
    */
-  public function getPromotedEndTime();
+  public function getPromotedEndTime(): ?int;
 
   /**
    * Sets the Job promoted end timestamp.
    *
-   * @param int $timestamp
-   *   The Job promoted end timestamp.
+   * @param int|null $timestamp
+   *   The Job promoted end timestamp or NULL to clear.
    *
    * @return \Drupal\contacts_jobs\Entity\JobInterface
    *   The called Job entity.
    */
-  public function setPromotedEndTime($timestamp);
+  public function setPromotedEndTime(?int $timestamp);
 
   /**
    * Whether the job is currently published.

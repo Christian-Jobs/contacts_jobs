@@ -83,8 +83,12 @@ class OrderSubscriber implements EventSubscriberInterface {
       $start_timestamp = $this->time->getRequestTime();
     }
 
+    // Clear any withdrawn flag.
+    $job->setWithdrawn(FALSE);
+
+    // Set the publish start time if it's not already set.
     if (!$job->getPublishStartTime()) {
-      $job->setPublishStartTime($start_timestamp);
+      $job->setPublishStartTime($this->time->getRequestTime());
     }
 
     $end = DrupalDateTime::createFromTimestamp($start_timestamp)
