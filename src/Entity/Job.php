@@ -206,11 +206,14 @@ class Job extends ContentEntityBase implements JobInterface {
     }
 
     // Use the min of publish end (if set) and closing time.
-    $times = [$this->getClosingTime()];
+    $times = [];
+    if ($closing = $this->getClosingTime()) {
+      $times[] = $closing;
+    }
     if ($end = $this->get('publish_end')->value) {
       $times[] = $end;
     }
-    return min($times);
+    return min($times) ?: NULL;
   }
 
   /**
