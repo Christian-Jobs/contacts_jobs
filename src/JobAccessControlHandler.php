@@ -23,25 +23,41 @@ class JobAccessControlHandler extends EntityAccessControlHandler {
       case 'view':
         if (!$entity->isPublished()) {
           return AccessResult::allowedIfHasPermission($account, 'view unpublished job entities')
-            ->orIf(AccessResult::allowedIfHasPermission($account, 'edit own job entities')
-              ->andIf(AccessResult::allowedIf($entity->getOwnerId() == $account->id())));
+            ->orIf(
+              AccessResult::allowedIfHasPermission($account, 'edit own job entities')
+                ->andIf(
+                  AccessResult::allowedIf($entity->getOwnerId() == $account->id())
+                    ->addCacheContexts(['user'])
+                )
+            )
+            ->addCacheableDependency($entity);
         }
-        return AccessResult::allowedIfHasPermission($account, 'view published job entities');
+        return AccessResult::allowedIfHasPermission($account, 'view published job entities')
+          ->addCacheableDependency($entity);
 
       // Back end only operation to publish jobs.
       case 'publish':
         return AccessResult::allowedIfHasPermission($account, 'edit job entities')
-          ->orIf(AccessResult::forbiddenIf($entity->getPublishStartTime()));
+          ->orIf(
+            AccessResult::forbiddenIf($entity->getPublishStartTime())
+              ->addCacheableDependency($entity)
+          );
 
       // Either staff or the submitter can withdraw active jobs.
       case 'withdraw':
-        if (!$entity->isPublished()) {
-          return AccessResult::forbidden()->setCacheMaxAge(0);
-        }
         return AccessResult::allowedIfHasPermission($account, 'edit job entities')
-          ->orIf(AccessResult::allowedIfHasPermission($account, 'edit own job entities')
-            ->andIf(AccessResult::allowedIf($entity->getOwnerId() == $account->id())))
-          ->setCacheMaxAge(0);
+          ->orIf(
+            AccessResult::allowedIfHasPermission($account, 'edit own job entities')
+              ->andIf(
+                AccessResult::allowedIf($entity->getOwnerId() == $account->id())
+                  ->addCacheContexts(['user'])
+              )
+              ->addCacheableDependency($entity)
+          )
+          ->orIf(
+            AccessResult::forbiddenIf($entity->isPublished())
+              ->addCacheableDependency($entity)
+          );
 
       // Update is an administrative operation. Modify is the front end version.
       case 'update':
@@ -50,7 +66,11 @@ class JobAccessControlHandler extends EntityAccessControlHandler {
       // Modify is only allowed for the owner.
       case 'modify':
         return AccessResult::allowedIfHasPermission($account, 'edit own job entities')
-          ->andIf(AccessResult::allowedIf($entity->getOwnerId() == $account->id()));
+          ->andIf(
+            AccessResult::allowedIf($entity->getOwnerId() == $account->id())
+              ->addCacheContexts(['user'])
+              ->addCacheableDependency($entity)
+          );
 
       case 'delete':
         return AccessResult::allowedIfHasPermission($account, 'delete job entities');

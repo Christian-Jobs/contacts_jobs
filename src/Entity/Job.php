@@ -530,4 +530,23 @@ class Job extends ContentEntityBase implements JobInterface {
     ]);
   }
 
+  /**
+   * {@inheritdoc}
+   */
+  public function getCacheMaxAge() {
+    // If the job has published/promoted start/end in the future, we need to
+    // reduce the cache expiry accordingly.
+    $now = \Drupal::time()->getRequestTime();
+    $expiries = array_filter([
+      $this->getPublishStartTime(),
+      $this->getPublishEndTime(),
+      $this->getPromotedStartTime(),
+      $this->getPromotedEndTime(),
+    ], fn (?int $expiry) => $expiry && $expiry > $now);
+    if ($expiries) {
+      return min($expiries) - $now;
+    }
+    return parent::getCacheMaxAge();
+  }
+
 }
