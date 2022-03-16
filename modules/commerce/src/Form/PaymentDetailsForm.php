@@ -291,9 +291,16 @@ class PaymentDetailsForm extends FormBase {
           $intent = PaymentIntent::retrieve($intent_id);
         }
 
-        if (empty($intent) || $payment_method->getRemoteId() !== $intent->payment_method) {
+        if (empty($intent)) {
           $this->order->set('payment_method', $payment_method);
           $intent = $gateway_plugin->createPaymentIntent($this->order, FALSE);
+        }
+        elseif ($payment_method->getRemoteId() !== $intent->payment_method) {
+          $this->order->set('payment_method', $payment_method);
+          PaymentIntent::update($intent->id, [
+            'payment_method' => $payment_method->getRemoteId(),
+          ]);
+          $intent->refresh();
         }
         $form['#attached']['library'][] = 'commerce_stripe/stripe';
         $form['#attached']['library'][] = 'commerce_stripe/checkout_review';
@@ -408,9 +415,7 @@ class PaymentDetailsForm extends FormBase {
    * Ajax callback.
    */
   public static function ajaxRefresh(array $form, FormStateInterface $form_state) {
-    $parents = $form_state->getTriggeringElement()['#parents'];
-    array_pop($parents);
-    return NestedArray::getValue($form, $parents);
+    return $form;
   }
 
   /**
