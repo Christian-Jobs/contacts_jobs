@@ -14,6 +14,7 @@ use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\Core\Url;
+use Stripe\Exception\ApiErrorException;
 use Stripe\PaymentIntent;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
@@ -144,8 +145,17 @@ class PaymentProcessForm extends FormBase {
       try {
         if ($payment_gateway_plugin instanceof StripeInterface) {
           if ($intent_id = $this->order->getData('stripe_intent')) {
-            $intent = PaymentIntent::retrieve($intent_id);
-            $intent->capture();
+            try {
+              $intent = PaymentIntent::retrieve($intent_id);
+              $intent->capture();
+            }
+            catch (ApiErrorException $exception) {
+              throw new PaymentGatewayException(
+                $exception->getMessage(),
+                0,
+                $exception,
+              );
+            }
           }
           else {
             $payment_gateway_plugin->createPaymentIntent($this->order);
