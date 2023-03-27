@@ -95,7 +95,7 @@ class JobPostingSteps implements RefinableCacheableDependencyInterface, \Countab
   /**
    * {@inheritdoc}
    */
-  public function count() {
+  public function count() :int {
     return count($this->steps);
   }
 

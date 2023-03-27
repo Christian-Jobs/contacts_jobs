@@ -48,7 +48,7 @@ class SalaryDefault extends WidgetBase {
       '#title' => $this->t('Minimum'),
       '#title_display' => 'invisible',
       '#size' => 10,
-      '#default_value' => round($items->get($delta)->min, 2) ?: NULL,
+      '#default_value' => round($items->get($delta)->min ?? 0, 2) ?: NULL,
       '#wrapper_attributes' => [
         'class' => ['inline-item'],
       ],
@@ -59,7 +59,7 @@ class SalaryDefault extends WidgetBase {
       '#title' => $this->t('Maximum'),
       '#title_display' => 'invisible',
       '#size' => 10,
-      '#default_value' => round($items->get($delta)->max, 2) ?: NULL,
+      '#default_value' => round($items->get($delta)->max ?? 0, 2) ?: NULL,
       '#wrapper_attributes' => [
         'class' => ['inline-item'],
       ],
