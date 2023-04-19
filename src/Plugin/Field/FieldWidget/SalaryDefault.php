@@ -42,24 +42,35 @@ class SalaryDefault extends WidgetBase {
       '#value' => $this->t('Please enter the full time equivalent salary.'),
     ];
 
+    $min = NULL;
+    if (isset($items->get($delta)->min)) {
+      $min = round($items->get($delta)->min, 2);
+    }
+
     $element['min'] = [
       '#type' => 'number',
       '#step' => '.01',
       '#title' => $this->t('Minimum'),
       '#title_display' => 'invisible',
       '#size' => 10,
-      '#default_value' => round($items->get($delta)->min ?? 0, 2) ?: NULL,
+      '#default_value' => $min,
       '#wrapper_attributes' => [
         'class' => ['inline-item'],
       ],
     ];
+
+    $max = NULL;
+    if (isset($items->get($delta)->max)) {
+      $max = round($items->get($delta)->max, 2);
+    }
+
     $element['max'] = [
       '#type' => 'number',
       '#step' => '.01',
       '#title' => $this->t('Maximum'),
       '#title_display' => 'invisible',
       '#size' => 10,
-      '#default_value' => round($items->get($delta)->max ?? 0, 2) ?: NULL,
+      '#default_value' => $max,
       '#wrapper_attributes' => [
         'class' => ['inline-item'],
       ],
