@@ -103,13 +103,6 @@ class JobForm extends ContentEntityForm {
     // Fix the closing date description.
     if (isset($form['closing'])) {
       $form['closing']['widget'][0]['value']['#description'] = $form['closing']['widget']['#description'];
-
-      if (!$form['closing']['widget'][0]['value']['#default_value'] && !$form_state->getUserInput()) {
-        $form['closing']['widget'][0]['value']['#value'] = [
-          'date' => NULL,
-          'time' => '23:59:59',
-        ];
-      }
     }
 
     // Display a warning if withdrawn.
