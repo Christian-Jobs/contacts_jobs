@@ -4,7 +4,7 @@ namespace Drupal\contacts_jobs_commerce\Event;
 
 use Drupal\commerce_product\Entity\ProductVariationInterface;
 use Drupal\Core\Entity\ContentEntityStorageInterface;
-use Symfony\Component\EventDispatcher\Event;
+use Symfony\Contracts\EventDispatcher\Event;
 
 /**
  * Event class for determining the product variation to use.

@@ -98,6 +98,13 @@ class PaymentDetailsForm extends FormBase {
   protected $order;
 
   /**
+   * The minor units converter.
+   *
+   * @var \Drupal\commerce_price\MinorUnitsConverterInterface
+   */
+  protected $minorUnitsConverter;
+
+  /**
    * {@inheritdoc}
    */
   public static function create(ContainerInterface $container) {
@@ -111,6 +118,7 @@ class PaymentDetailsForm extends FormBase {
     $form->config = $container->get('config.factory')->get('contacts_jobs_commerce.settings');
     $form->flowManager = $container->get('contacts_jobs.job_posting_flow_manager');
     $form->currentUser = $container->get('current_user');
+    $form->minorUnitsConverter = $container->get('commerce_price.minor_units_converter');
     return $form;
   }
 
@@ -355,7 +363,7 @@ class PaymentDetailsForm extends FormBase {
         else {
           $amount = $this->order->getBalance();
           $intent_array = [
-            'amount' => $gateway_plugin->toMinorUnits($amount),
+            'amount' => $this->minorUnitsConverter->toMinorUnits($amount),
             'currency' => $amount->getCurrencyCode(),
             'payment_method_types' => ['card'],
             'metadata' => [

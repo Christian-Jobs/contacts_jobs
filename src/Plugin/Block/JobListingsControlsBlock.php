@@ -275,7 +275,7 @@ class JobListingsControlsBlock extends BlockBase implements ContainerFactoryPlug
       default:
         return 0;
     }
-
+    $query->accessCheck(TRUE);
     return $query->execute();
   }
 

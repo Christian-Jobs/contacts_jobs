@@ -99,6 +99,8 @@ class CacheabilityHelper {
       $query->condition($field, $now, '>');
     }
 
+    $query->accessCheck(TRUE);
+
     $result = $query->execute()[0] ?? FALSE;
 
     // If we have no results, we can cache permanently and tags will be

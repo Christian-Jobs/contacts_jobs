@@ -46,6 +46,7 @@ class DefaultJobProductSubscriber implements EventSubscriberInterface {
           ->notExists('cj_allowed_workflows')
       )
       ->range(0, 2)
+      ->accessCheck(TRUE)
       ->execute();
 
     if (count($ids) === 1) {

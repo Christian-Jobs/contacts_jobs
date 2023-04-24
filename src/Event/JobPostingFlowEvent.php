@@ -6,7 +6,7 @@ use Drupal\contacts_jobs\Entity\JobInterface;
 use Drupal\contacts_jobs\JobPostingStep;
 use Drupal\contacts_jobs\JobPostingSteps;
 use Drupal\user\UserInterface;
-use Symfony\Component\EventDispatcher\Event;
+use Symfony\Contracts\EventDispatcher\Event;
 
 /**
  * Event class for building the job posting flow.
