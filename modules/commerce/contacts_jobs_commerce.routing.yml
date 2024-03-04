@@ -2,7 +2,7 @@ contacts_jobs_commerce.contacts_job.payment:
   path: '/job/{contacts_job}/{workflow}/pay'
   defaults:
     _form: 'Drupal\contacts_jobs_commerce\Form\PaymentDetailsForm'
-    _title: 'Pay for you Job advert'
+    _title: 'Pay for your job advert'
     step: payment
   requirements:
     _entity_access: 'contacts_job.modify'
