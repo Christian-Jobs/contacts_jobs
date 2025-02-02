@@ -12,3 +12,14 @@ services:
   contacts_jobs.cacheability_helper:
     class: Drupal\contacts_jobs\CacheabilityHelper
     arguments: ['@entity_type.manager', '@datetime.time', '@cache.default']
+
+  contacts_jobs.contacts_job_route_context:
+    class: Drupal\contacts_jobs\ContextProvider\ContactsJobRouteContext
+    arguments: [ '@current_route_match' ]
+    tags:
+      - { name: 'context_provider' }
+  contacts_jobs.organisation_route_context:
+    class: Drupal\contacts_jobs\ContextProvider\OrganisationRouteContext
+    arguments: [ '@current_route_match' ]
+    tags:
+      - { name: 'context_provider' }
