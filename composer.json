@@ -11,8 +11,8 @@
     "source": "http://cgit.drupalcode.org/contacts_jobs"
   },
   "require": {
-    "drupal/commerce": "^2.0",
-    "drupal/contacts": "^3.0",
+    "drupal/commerce": "^2.10",
+    "drupal/contacts": "^2.2",
     "drupal/facets": "^3.0",
     "drupal/search_api": "^1.38"
   }
