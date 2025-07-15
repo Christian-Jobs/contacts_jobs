@@ -19,7 +19,7 @@ interface JobInterface extends ContentEntityInterface, EntityChangedInterface, E
    * @return string
    *   Title of the Job.
    */
-  public function getTitle();
+  public function getTitle(): string;
 
   /**
    * Sets the Job title.
@@ -30,7 +30,7 @@ interface JobInterface extends ContentEntityInterface, EntityChangedInterface, E
    * @return \Drupal\contacts_jobs\Entity\JobInterface
    *   The called Job entity.
    */
-  public function setTitle($title);
+  public function setTitle(string $title): JobInterface;
 
   /**
    * Gets the Job creation timestamp.
@@ -38,7 +38,7 @@ interface JobInterface extends ContentEntityInterface, EntityChangedInterface, E
    * @return int
    *   Creation timestamp of the Job.
    */
-  public function getCreatedTime();
+  public function getCreatedTime(): int;
 
   /**
    * Sets the Job creation timestamp.
@@ -49,12 +49,20 @@ interface JobInterface extends ContentEntityInterface, EntityChangedInterface, E
    * @return \Drupal\contacts_jobs\Entity\JobInterface
    *   The called Job entity.
    */
-  public function setCreatedTime($timestamp);
+  public function setCreatedTime(int $timestamp): JobInterface;
+
+  /**
+   * Whether the job is currently closed.
+   *
+   * @return bool
+   *   Current closed status of job.
+   */
+  public function isClosed(): bool;
 
   /**
    * Gets the Job closing timestamp.
    *
-   * @return int
+   * @return int|null
    *   Closing timestamp of the Job, if there is one.
    */
   public function getClosingTime(): ?int;
@@ -68,7 +76,7 @@ interface JobInterface extends ContentEntityInterface, EntityChangedInterface, E
    * @return \Drupal\contacts_jobs\Entity\JobInterface
    *   The called Job entity.
    */
-  public function setClosingTime(?int $timestamp);
+  public function setClosingTime(?int $timestamp): JobInterface;
 
   /**
    * Gets the Job publish start timestamp.
@@ -87,7 +95,7 @@ interface JobInterface extends ContentEntityInterface, EntityChangedInterface, E
    * @return \Drupal\contacts_jobs\Entity\JobInterface
    *   The called Job entity.
    */
-  public function setPublishStartTime(?int $timestamp);
+  public function setPublishStartTime(?int $timestamp): JobInterface;
 
   /**
    * Gets the Job publish end timestamp.
@@ -106,7 +114,15 @@ interface JobInterface extends ContentEntityInterface, EntityChangedInterface, E
    * @return \Drupal\contacts_jobs\Entity\JobInterface
    *   The called Job entity.
    */
-  public function setPublishEndTime(?int $timestamp);
+  public function setPublishEndTime(?int $timestamp): JobInterface;
+
+  /**
+   * Whether the job is currently promoted.
+   *
+   * @return bool
+   *   Current promoted status of job.
+   */
+  public function isPromoted(): bool;
 
   /**
    * Gets the Job promoted start timestamp.
@@ -125,7 +141,7 @@ interface JobInterface extends ContentEntityInterface, EntityChangedInterface, E
    * @return \Drupal\contacts_jobs\Entity\JobInterface
    *   The called Job entity.
    */
-  public function setPromotedStartTime(?int $timestamp);
+  public function setPromotedStartTime(?int $timestamp): JobInterface;
 
   /**
    * Gets the Job promoted end timestamp.
@@ -144,7 +160,7 @@ interface JobInterface extends ContentEntityInterface, EntityChangedInterface, E
    * @return \Drupal\contacts_jobs\Entity\JobInterface
    *   The called Job entity.
    */
-  public function setPromotedEndTime(?int $timestamp);
+  public function setPromotedEndTime(?int $timestamp): JobInterface;
 
   /**
    * Whether the job is currently published.
@@ -152,7 +168,7 @@ interface JobInterface extends ContentEntityInterface, EntityChangedInterface, E
    * @return bool
    *   Current published status of job.
    */
-  public function isPublished();
+  public function isPublished(): bool;
 
   /**
    * Sets whether or not the job is withdrawn.
@@ -160,10 +176,10 @@ interface JobInterface extends ContentEntityInterface, EntityChangedInterface, E
    * @param bool $is_withdrawn
    *   Whether the job should be marked as withdrawn.
    *
-   * @return $this
-   *   Self.
+   * @return \Drupal\contacts_jobs\Entity\JobInterface
+   *   The called Job entity.
    */
-  public function setWithdrawn($is_withdrawn);
+  public function setWithdrawn(bool $is_withdrawn): JobInterface;
 
   /**
    * Whether the job is withdrawn.
@@ -171,6 +187,14 @@ interface JobInterface extends ContentEntityInterface, EntityChangedInterface, E
    * @return bool
    *   Whether the job is withdrawn.
    */
-  public function isWithdrawn();
+  public function isWithdrawn(): bool;
+
+  /**
+   * Gets the Job withdrawn timestamp.
+   *
+   * @return int|null
+   *   Withdrawn timestamp of the Job, if there is one.
+   */
+  public function getWithdrawnTime(): ?int;
 
 }

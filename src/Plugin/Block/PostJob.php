@@ -2,12 +2,11 @@
 
 namespace Drupal\contacts_jobs\Plugin\Block;
 
-use Drupal\contacts_jobs\JobAccessControlHandler;
 use Drupal\Core\Block\BlockBase;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Link;
+use Drupal\Core\Path\PathValidator;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
-use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\Url;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
@@ -23,11 +22,12 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 class PostJob extends BlockBase implements ContainerFactoryPluginInterface {
 
   /**
-   * The current user service.
+   * A path validator service.
    *
-   * @var \Drupal\Core\Session\AccountInterface
+   * @var \Drupal\Core\Path\PathValidator
+   *   A path validator service.
    */
-  protected $currentUser;
+  protected PathValidator $pathValidator;
 
   /**
    * {@inheritdoc}
@@ -41,12 +41,12 @@ class PostJob extends BlockBase implements ContainerFactoryPluginInterface {
    *   The plugin_id for the plugin instance.
    * @param mixed $plugin_definition
    *   The plugin implementation definition.
-   * @param \Drupal\Core\Session\AccountInterface $current_user
-   *   The current user service.
+   * @param \Drupal\Core\Path\PathValidator $path_validator
+   *   A path validator service.
    */
-  public function __construct(array $configuration, $plugin_id, $plugin_definition, AccountInterface $current_user) {
+  public function __construct(array $configuration, $plugin_id, $plugin_definition, PathValidator $path_validator) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);
-    $this->currentUser = $current_user;
+    $this->pathValidator = $path_validator;
   }
 
   /**
@@ -57,14 +57,14 @@ class PostJob extends BlockBase implements ContainerFactoryPluginInterface {
       $configuration,
       $plugin_id,
       $plugin_definition,
-      $container->get('current_user')
+      $container->get('path.validator')
     );
   }
 
   /**
    * {@inheritdoc}
    */
-  public function defaultConfiguration() {
+  public function defaultConfiguration(): array {
     return [
       'button_text' => '',
       'button_link' => '',
@@ -76,7 +76,7 @@ class PostJob extends BlockBase implements ContainerFactoryPluginInterface {
   /**
    * {@inheritdoc}
    */
-  public function blockForm($form, FormStateInterface $form_state) {
+  public function blockForm($form, FormStateInterface $form_state): array {
     $form['button_text'] = [
       '#title' => $this->t('Button text'),
       '#description' => $this->t('The text to be displayed on the button'),
@@ -126,15 +126,19 @@ class PostJob extends BlockBase implements ContainerFactoryPluginInterface {
   public function build() {
     $output = [];
 
-    /** @var \Drupal\Core\Access\AccessResult $access */
-    $access = JobAccessControlHandler::checkPostAccess($this->currentUser);
-    if (!$access->isAllowed()) {
-      $output['message'] = [
-        '#type' => 'processed_text',
-        '#text' => $this->configuration['error']['value'],
-        '#format' => $this->configuration['error']['format'],
+    // Checking create access for a bundled entity requires us to pass the
+    // bundle type to the access check. As we only have users set a link, we
+    // don't currently know the bundle type. Instead, we will rely on checking
+    // if the path is valid, which also checks if the current user has access to
+    // it.
+    if (!$this->pathValidator->isValid($this->configuration['button_link'])) {
+      return [
+        'message' => [
+          '#type' => 'processed_text',
+          '#text' => $this->configuration['error']['value'],
+          '#format' => $this->configuration['error']['format'],
+        ],
       ];
-      return $output;
     }
 
     $output['message'] = [
@@ -143,15 +147,14 @@ class PostJob extends BlockBase implements ContainerFactoryPluginInterface {
       '#format' => $this->configuration['message']['format'],
     ];
 
-    $post_link_options = [
+    $post_url = Url::fromUserInput($this->configuration['button_link'], [
       'attributes' => [
         'class' => [
           'btn',
           'btn-secondary',
         ],
       ],
-    ];
-    $post_url = Url::fromUserInput($this->configuration['button_link'], $post_link_options);
+    ]);
     $output['link'] = Link::fromTextAndUrl($this->configuration['button_text'], $post_url)->toRenderable();
     $output['link']['#attributes']['class'][] = 'mb-3';
 

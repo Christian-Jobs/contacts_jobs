@@ -16,7 +16,7 @@ class DefaultJobProductSubscriber implements EventSubscriberInterface {
    *
    * @var \Drupal\Core\Entity\EntityTypeManagerInterface
    */
-  protected $entityTypeManager;
+  protected EntityTypeManagerInterface $entityTypeManager;
 
   /**
    * Constructs event subscriber.
@@ -33,6 +33,9 @@ class DefaultJobProductSubscriber implements EventSubscriberInterface {
    *
    * @param \Drupal\contacts_jobs_commerce\Event\JobProductVariationEvent $event
    *   The job product variation event.
+   *
+   * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
+   * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    */
   public function getOnlyJob(JobProductVariationEvent $event) {
     $storage = $this->entityTypeManager->getStorage('commerce_product');
@@ -50,7 +53,7 @@ class DefaultJobProductSubscriber implements EventSubscriberInterface {
       ->execute();
 
     if (count($ids) === 1) {
-      $event->allowProducts($ids);
+      $event->allowPostTypes($ids);
     }
   }
 

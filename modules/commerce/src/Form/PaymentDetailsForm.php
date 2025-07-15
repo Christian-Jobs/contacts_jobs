@@ -2,11 +2,15 @@
 
 namespace Drupal\contacts_jobs_commerce\Form;
 
+use CommerceGuys\Intl\Formatter\CurrencyFormatterInterface;
+use Drupal\commerce\InlineFormManager;
 use Drupal\commerce_order\Entity\OrderInterface;
 use Drupal\commerce_payment\Entity\PaymentGatewayInterface;
 use Drupal\commerce_payment\PaymentOption;
 use Drupal\commerce_payment\Plugin\Commerce\PaymentGateway\SupportsCreatingPaymentMethodsInterface;
+use Drupal\commerce_payment\PaymentOptionsBuilderInterface;
 use Drupal\commerce_payment\Plugin\Commerce\PaymentGateway\SupportsStoredPaymentMethodsInterface;
+use Drupal\commerce_price\MinorUnitsConverterInterface;
 use Drupal\commerce_stripe\ErrorHelper;
 use Drupal\commerce_stripe\Plugin\Commerce\PaymentGateway\StripeInterface;
 use Drupal\Component\Render\FormattableMarkup;
@@ -14,6 +18,8 @@ use Drupal\Component\Utility\NestedArray;
 use Drupal\contacts_jobs\Entity\JobInterface;
 use Drupal\contacts_jobs\Form\JobPostingFlowFormTrait;
 use Drupal\contacts_jobs_commerce\Event\JobProductVariationEvent;
+use Drupal\Core\Config\ImmutableConfig;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Routing\RouteMatchInterface;
@@ -24,6 +30,7 @@ use Stripe\Exception\ApiErrorException;
 use Stripe\PaymentIntent;
 use Stripe\PaymentMethod;
 use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 
 /**
  * Form controller for Job payment forms.
@@ -46,42 +53,42 @@ class PaymentDetailsForm extends FormBase {
    *
    * @var \Drupal\Core\Entity\EntityTypeManagerInterface
    */
-  protected $entityTypeManager;
+  protected EntityTypeManagerInterface $entityTypeManager;
 
   /**
    * The currency formatter.
    *
    * @var \CommerceGuys\Intl\Formatter\CurrencyFormatterInterface
    */
-  protected $currencyFormatter;
+  protected CurrencyFormatterInterface $currencyFormatter;
 
   /**
    * The payment options builder.
    *
    * @var \Drupal\commerce_payment\PaymentOptionsBuilderInterface
    */
-  protected $paymentOptionsBuilder;
+  protected PaymentOptionsBuilderInterface $paymentOptionsBuilder;
 
   /**
    * The inline form manager.
    *
    * @var \Drupal\commerce\InlineFormManager
    */
-  protected $inlineFormManager;
+  protected InlineFormManager $inlineFormManager;
 
   /**
    * The event dispatcher.
    *
    * @var \Symfony\Component\EventDispatcher\EventDispatcherInterface
    */
-  protected $eventDispatcher;
+  protected EventDispatcherInterface $eventDispatcher;
 
   /**
    * The job board commerce config.
    *
    * @var \Drupal\Core\Config\ImmutableConfig
    */
-  protected $config;
+  protected ImmutableConfig $config;
 
   /**
    * The current user.
@@ -93,22 +100,21 @@ class PaymentDetailsForm extends FormBase {
   /**
    * The order.
    *
-   * @var \Drupal\commerce_order\Entity\OrderInterface
+   * @var \Drupal\commerce_order\Entity\OrderInterface|bool
    */
-  protected $order;
+  protected OrderInterface|bool $order = FALSE;
 
   /**
    * The minor units converter.
    *
    * @var \Drupal\commerce_price\MinorUnitsConverterInterface
    */
-  protected $minorUnitsConverter;
+  protected MinorUnitsConverterInterface $minorUnitsConverter;
 
   /**
    * {@inheritdoc}
    */
   public static function create(ContainerInterface $container) {
-    /** @var static $form */
     $form = parent::create($container);
     $form->entityTypeManager = $container->get('entity_type.manager');
     $form->currencyFormatter = $container->get('commerce_price.currency_formatter');
@@ -137,6 +143,23 @@ class PaymentDetailsForm extends FormBase {
   }
 
   /**
+   * Helper to get the related order.
+   *
+   * @return \Drupal\commerce_order\Entity\OrderInterface
+   *   Returns the related order.
+   *
+   * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
+   * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
+   * @throws \Drupal\Core\Entity\EntityStorageException
+   */
+  public function getOrder(): OrderInterface {
+    if (!$this->order) {
+      $this->getOrderForJob($this->job);
+    }
+    return $this->order;
+  }
+
+  /**
    * Form constructor.
    *
    * @param array $form
@@ -150,8 +173,14 @@ class PaymentDetailsForm extends FormBase {
    *
    * @return array
    *   The form structure.
+   *
+   * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
+   * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
+   * @throws \Drupal\Core\TypedData\Exception\MissingDataException
+   * @throws \Drupal\Component\Plugin\Exception\PluginException
+   * @throws \Drupal\Core\Entity\EntityStorageException
    */
-  public function buildForm(array $form, FormStateInterface $form_state, JobInterface $contacts_job = NULL, RouteMatchInterface $route_match = NULL) {
+  public function buildForm(array $form, FormStateInterface $form_state, ?JobInterface $contacts_job = NULL, ?RouteMatchInterface $route_match = NULL): array {
     $form['#id'] = 'job-payment-form';
     $form['#parents'] = [];
     $form['actions'] = [
@@ -173,6 +202,8 @@ class PaymentDetailsForm extends FormBase {
     }
 
     $this->getOrderForJob($contacts_job);
+
+    // The only reason we cant get an order is if the no product can be found.
     if (!$this->order) {
       $this->logger('contacts_jobs_commerce')
         ->error('Unable to determine product for %job [@id].', [
@@ -216,8 +247,8 @@ class PaymentDetailsForm extends FormBase {
     // Core bug #1988968 doesn't allow the payment method add form JS to depend
     // on an external library, so the libraries need to be preloaded here.
     foreach ($payment_gateways as $payment_gateway) {
-      if ($js_library = $payment_gateway->getPlugin()->getJsLibrary()) {
-        $form['#attached']['library'][] = $js_library;
+      foreach ($payment_gateway->getPlugin()->getLibraries() as $library) {
+        $form['#attached']['library'][] = $library;
       }
     }
 
@@ -283,8 +314,12 @@ class PaymentDetailsForm extends FormBase {
    *
    * @return array
    *   The modified pane form.
+   *
+   * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
+   * @throws \Drupal\Component\Plugin\Exception\PluginException
+   * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    */
-  protected function buildPaymentMethodForm(array $form, FormStateInterface $form_state, PaymentOption $payment_option) {
+  protected function buildPaymentMethodForm(array $form, FormStateInterface $form_state, PaymentOption $payment_option): array {
     if ($payment_option->getPaymentMethodId() && !$payment_option->getPaymentMethodTypeId()) {
       /** @var \Drupal\commerce_payment\Entity\PaymentMethodInterface $payment_method */
       $payment_method = $this->entityTypeManager
@@ -396,6 +431,10 @@ class PaymentDetailsForm extends FormBase {
    *
    * @return array
    *   The modified pane form.
+   *
+   * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
+   * @throws \Drupal\Component\Plugin\Exception\PluginException
+   * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    */
   protected function buildBillingProfileForm(array $form, FormStateInterface $form_state) {
     $billing_profile = $this->order->getBillingProfile();
@@ -575,6 +614,10 @@ class PaymentDetailsForm extends FormBase {
    *
    * @return \Drupal\commerce_order\Entity\OrderInterface|null
    *   The order.
+   *
+   * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
+   * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
+   * @throws \Drupal\Core\Entity\EntityStorageException
    */
   public function getOrderForJob(JobInterface $job): ?OrderInterface {
     if ($this->order) {
@@ -652,10 +695,31 @@ class PaymentDetailsForm extends FormBase {
   }
 
   /**
+   * Helper to check if the order balance is positive.
+   *
+   * @return bool
+   *   Whether the order balance is positive.
+   *
+   * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
+   * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
+   * @throws \Drupal\Core\Entity\EntityStorageException
+   */
+  public function isBalancePositive(): bool {
+    if (!$this->order) {
+      $this->getOrderForJob($this->job);
+    }
+
+    return $this->order->getBalance()->isPositive();
+  }
+
+  /**
    * Get the store ID for the job order.
    *
    * @return int|null
    *   The store ID, if there is one.
+   *
+   * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
+   * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    */
   protected function getStoreId(): ?int {
     // Check our config.

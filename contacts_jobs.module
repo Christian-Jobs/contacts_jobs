@@ -39,7 +39,7 @@ function contacts_jobs_entity_type_build(array &$entity_types) {
 /**
  * Implements hook_theme().
  */
-function contacts_jobs_theme() {
+function contacts_jobs_theme(): array {
   $theme = [];
   $theme['contacts_job'] = [
     'render element' => 'elements',
@@ -57,7 +57,7 @@ function contacts_jobs_theme() {
 /**
  * Implements hook_theme_suggestions_HOOK().
  */
-function contacts_jobs_theme_suggestions_contacts_job(array $variables) {
+function contacts_jobs_theme_suggestions_contacts_job(array $variables): array {
   $suggestions = [];
   $entity = $variables['elements']['#contacts_job'];
   $sanitized_view_mode = strtr($variables['elements']['#view_mode'], '.', '_');
@@ -73,7 +73,7 @@ function contacts_jobs_theme_suggestions_contacts_job(array $variables) {
 /**
  * Implements hook_entity_extra_field_info().
  */
-function contacts_jobs_entity_extra_field_info() {
+function contacts_jobs_entity_extra_field_info(): array {
   // Define an organisation_logo field that traverses the entity reference
   // from the job to the organisation. Allows the logo to be used directly
   // in entity view displays.
@@ -97,7 +97,8 @@ function contacts_jobs_entity_extra_field_info() {
 
     $extra['contacts_job'][$bundle->id()]['display']['links'] = [
       'label' => new TranslatableMarkup('Links'),
-      'visible' => FALSE,
+      'visible' => TRUE,
+      'weight' => 99,
     ];
   }
   return $extra;
@@ -106,7 +107,7 @@ function contacts_jobs_entity_extra_field_info() {
 /**
  * Implements hook_ENTITY_TYPE_view() for contacts_job.
  */
-function contacts_jobs_contacts_job_view(array &$build, EntityInterface $entity, EntityViewDisplayInterface $display, $view_mode) {
+function contacts_jobs_contacts_job_view(array &$build, EntityInterface $entity, EntityViewDisplayInterface $display, $view_mode): void {
   /** @var \Drupal\contacts_jobs\Entity\Job $entity */
   // Display a warning if withdrawn.
   if ($view_mode == 'full' && $entity->isWithdrawn()) {
@@ -117,12 +118,12 @@ function contacts_jobs_contacts_job_view(array &$build, EntityInterface $entity,
 /**
  * Implements hook_preprocess_page_title().
  */
-function contacts_jobs_preprocess_page_title(&$variables) {
+function contacts_jobs_preprocess_page_title(&$variables): void {
   $job_form_routes = [
     'entity.contacts_job.post_form',
     'entity.contacts_job.add_form',
   ];
-  if (in_array(Drupal::routeMatch()->getRouteName(), $job_form_routes)) {
+  if (in_array(\Drupal::routeMatch()->getRouteName(), $job_form_routes)) {
     $variables['title'] = t('Add a job vacancy');
   }
 }

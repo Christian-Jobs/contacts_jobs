@@ -24,17 +24,20 @@ class JobForm extends ContentEntityForm {
    *
    * @var \Drupal\Core\Session\AccountProxyInterface
    */
-  protected $currentUser;
+  protected AccountProxyInterface $currentUser;
 
   /**
    * {@inheritdoc}
    */
-  public static function create(ContainerInterface $container) {
+  public static function create(ContainerInterface $container): JobForm {
     /** @var static $form */
     $form = parent::create($container);
     $form->flowManager = $container->get('contacts_jobs.job_posting_flow_manager');
     $form->currentUser = $container->get('current_user');
     $form->setMessenger($container->get('messenger'));
+    $form->requestStack = $container->get('request_stack');
+    $form->setModuleHandler($container->get('module_handler'));
+
     return $form;
   }
 
@@ -72,7 +75,7 @@ class JobForm extends ContentEntityForm {
   /**
    * {@inheritdoc}
    */
-  public function form(array $form, FormStateInterface $form_state) {
+  public function form(array $form, FormStateInterface $form_state): array {
     $form = parent::form($form, $form_state);
 
     /** @var \Drupal\contacts_jobs\Entity\Job $job */
@@ -142,7 +145,7 @@ class JobForm extends ContentEntityForm {
   /**
    * {@inheritdoc}
    */
-  protected function actions(array $form, FormStateInterface $form_state) {
+  protected function actions(array $form, FormStateInterface $form_state): array {
     $actions = parent::actions($form, $form_state);
     $this->flowManager->actions($actions, $form, $form_state, $this->steps, $this->entity);
 

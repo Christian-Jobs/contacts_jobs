@@ -2,6 +2,8 @@
 
 namespace Drupal\contacts_jobs_commerce\Form;
 
+use Drupal\commerce\InlineFormManager;
+use Drupal\commerce_order\Entity\OrderInterface;
 use Drupal\commerce_payment\Entity\PaymentGatewayInterface;
 use Drupal\commerce_payment\Exception\DeclineException;
 use Drupal\commerce_payment\Exception\PaymentGatewayException;
@@ -9,13 +11,18 @@ use Drupal\commerce_payment\Plugin\Commerce\PaymentGateway\ManualPaymentGatewayI
 use Drupal\commerce_payment\Plugin\Commerce\PaymentGateway\OffsitePaymentGatewayInterface;
 use Drupal\commerce_payment\Plugin\Commerce\PaymentGateway\OnsitePaymentGatewayInterface;
 use Drupal\commerce_stripe\Plugin\Commerce\PaymentGateway\StripeInterface;
+use Drupal\Component\Datetime\Time;
 use Drupal\contacts_jobs\Entity\JobInterface;
+use Drupal\contacts_jobs\JobPostingFlowManager;
+use Drupal\contacts_jobs\JobPostingSteps;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\Core\Url;
 use Stripe\Exception\ApiErrorException;
 use Stripe\PaymentIntent;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
@@ -37,54 +44,62 @@ class PaymentProcessForm extends FormBase {
    *
    * @var \Drupal\Core\Entity\EntityTypeManagerInterface
    */
-  protected $entityTypeManager;
+  protected EntityTypeManagerInterface $entityTypeManager;
 
   /**
    * The inline form manager.
    *
    * @var \Drupal\commerce\InlineFormManager
    */
-  protected $inlineFormManager;
+  protected InlineFormManager $inlineFormManager;
 
   /**
    * The logger.
    *
    * @var \Psr\Log\LoggerInterface
    */
-  protected $logger;
+  protected LoggerInterface $logger;
 
   /**
    * The order.
    *
-   * @var \Drupal\commerce_order\Entity\OrderInterface
+   * @var \Drupal\commerce_order\Entity\OrderInterface|null
    */
-  protected $order;
+  protected ?OrderInterface $order = NULL;
+
+  /**
+   * The time service.
+   *
+   * @var \Drupal\Component\Datetime\Time
+   */
+  protected Time $time;
 
   /**
    * The job posting flow manager.
    *
    * @var \Drupal\contacts_jobs\JobPostingFlowManager
    */
-  protected $flowManager;
+  protected JobPostingFlowManager $flowManager;
 
   /**
    * The steps.
    *
    * @var \Drupal\contacts_jobs\JobPostingSteps
    */
-  protected $steps;
+  protected JobPostingSteps $steps;
 
   /**
    * {@inheritdoc}
    */
   public static function create(ContainerInterface $container) {
-    /** @var static $form */
     $form = parent::create($container);
     $form->entityTypeManager = $container->get('entity_type.manager');
     $form->logger = $container->get('logger.channel.commerce_payment');
     $form->inlineFormManager = $container->get('plugin.manager.commerce_inline_form');
     $form->setMessenger($container->get('messenger'));
+    $form->time = $container->get('datetime.time');
     $form->flowManager = $container->get('contacts_jobs.job_posting_flow_manager');
+
     return $form;
   }
 
@@ -109,8 +124,13 @@ class PaymentProcessForm extends FormBase {
    *
    * @return array|\Symfony\Component\HttpFoundation\Response
    *   The form structure.
+   *
+   * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
+   * @throws \Drupal\Component\Plugin\Exception\PluginException
+   * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
+   * @throws \Drupal\Core\Entity\EntityStorageException
    */
-  public function buildForm(array $form, FormStateInterface $form_state, JobInterface $contacts_job = NULL, RouteMatchInterface $route_match = NULL) {
+  public function buildForm(array $form, FormStateInterface $form_state, ?JobInterface $contacts_job = NULL, ?RouteMatchInterface $route_match = NULL) {
     $form['#id'] = 'job-payment-form';
 
     $form['actions'] = ['#type' => 'actions'];
@@ -226,7 +246,7 @@ class PaymentProcessForm extends FormBase {
    * @return \Drupal\Core\Url
    *   The "return" page URL.
    */
-  protected function buildReturnUrl() {
+  protected function buildReturnUrl(): Url {
     return Url::fromRoute('contacts_jobs_commerce.payment.return', [
       'commerce_order' => $this->order->id(),
       'workflow' => $this->workflow,
@@ -239,7 +259,7 @@ class PaymentProcessForm extends FormBase {
    * @return \Drupal\Core\Url
    *   The "cancel" page URL.
    */
-  protected function buildCancelUrl() {
+  protected function buildCancelUrl(): Url {
     return Url::fromRoute('contacts_jobs_commerce.payment.cancel', [
       'commerce_order' => $this->order->id(),
       'workflow' => $this->workflow,
@@ -256,6 +276,9 @@ class PaymentProcessForm extends FormBase {
    *
    * @param \Drupal\contacts_jobs\Entity\JobInterface $job
    *   The job.
+   *
+   * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
+   * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    */
   protected function getOrderForJob(JobInterface $job): void {
     if ($this->order) {
@@ -287,7 +310,7 @@ class PaymentProcessForm extends FormBase {
    * @return \Symfony\Component\HttpFoundation\RedirectResponse
    *   The redirection response.
    */
-  protected function redirectError($message = NULL) {
+  protected function redirectError(mixed $message = NULL) {
     if (!isset($message)) {
       $message = $this->t('We encountered an unexpected error processing your payment. Please try again later.');
     }

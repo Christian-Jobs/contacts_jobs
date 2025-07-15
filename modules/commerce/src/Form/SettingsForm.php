@@ -73,6 +73,13 @@ class SettingsForm extends ConfigFormBase {
       '#hide_single_entity' => FALSE,
     ];
 
+    $form['payment_methods_free_orders'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('Free products available to purchase'),
+      '#description' => $this->t('Check this box iof your store includes products with no charge'),
+      '#default_value' => $config->get('payment_methods_free_orders'),
+    ];
+
     return parent::buildForm($form, $form_state);
   }
 
@@ -82,6 +89,7 @@ class SettingsForm extends ConfigFormBase {
   public function submitForm(array &$form, FormStateInterface $form_state) {
     $this->config('contacts_jobs_commerce.settings')
       ->set('store_id', $form_state->getValue('store_id'))
+      ->set('payment_methods_free_orders', $form_state->getValue('payment_methods_free_orders'))
       ->save();
     parent::submitForm($form, $form_state);
   }

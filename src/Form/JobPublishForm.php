@@ -39,7 +39,7 @@ class JobPublishForm extends EntityConfirmFormBase {
    * {@inheritdoc}
    */
   public function submitForm(array &$form, FormStateInterface $form_state) {
-    /** @var \Drupal\contacts_jobs\Entity\Job $entity*/
+    /** @var \Drupal\contacts_jobs\Entity\Job $entity */
     $entity = $this->entity;
     $entity->setPublishStartTime(time());
     $entity->setWithdrawn(FALSE);

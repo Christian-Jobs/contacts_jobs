@@ -19,16 +19,16 @@ use Drupal\Core\Render\Element;
  *   - elements: An associative array containing the user information and any
  *   - attributes: HTML attributes for the containing element.
  */
-function template_preprocess_contacts_job(array &$variables) {
-  /** @var \Drupal\contacts_jobs\Entity\JobInterface $job */
-  $job = $variables['elements']['#contacts_job'];
+function template_preprocess_contacts_job(array &$variables): void {
+  // Fetch Job Entity Object.
+  $contacts_job = $variables['elements']['#contacts_job'];
+
+  $variables['url'] = $contacts_job->toUrl()->toString();
   $variables['view_mode'] = $variables['elements']['#view_mode'];
 
-  if ($job->isPromoted()) {
+  if ($contacts_job->isPromoted()) {
     $variables['attributes']['class'][] = 'promoted';
   }
-
-  $variables['url'] = $job->toUrl()->toString();
 
   // Helpful $content variable for templates.
   foreach (Element::children($variables['elements']) as $key) {

@@ -2,11 +2,14 @@
 
 namespace Drupal\contacts_jobs;
 
+use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Component\Utility\SortArray;
 use Drupal\contacts_jobs\Entity\JobInterface;
 use Drupal\Core\Entity\EntityTypeInterface;
 use Drupal\Core\Entity\EntityViewBuilder;
 use Drupal\Core\Render\Element;
+use Drupal\Core\Render\Element\Link;
+use Drupal\Core\Session\AccountProxyInterface;
 use Drupal\profile\Entity\ProfileInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
@@ -20,14 +23,14 @@ class JobViewBuilder extends EntityViewBuilder {
    *
    * @var \Drupal\Core\Session\AccountProxyInterface
    */
-  protected $currentUser;
+  protected AccountProxyInterface $currentUser;
 
   /**
    * The time service.
    *
    * @var \Drupal\Component\Datetime\TimeInterface
    */
-  protected $time;
+  protected TimeInterface $time;
 
   /**
    * {@inheritdoc}
@@ -70,7 +73,7 @@ class JobViewBuilder extends EntityViewBuilder {
       if ($display->getComponent('links')) {
         $build[$delta]['links'] = [
           '#theme' => 'links__contacts_jobs',
-          '#pre_render' => ['drupal_pre_render_links'],
+          '#pre_render' => [[Link::class, 'preRenderLinks']],
           '#attributes' => ['class' => ['links', 'inline']],
           '#links' => [],
           '#cache' => [

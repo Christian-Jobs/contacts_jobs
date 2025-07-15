@@ -6,7 +6,7 @@ use Drupal\Core\Entity\EntityForm;
 use Drupal\Core\Form\FormStateInterface;
 
 /**
- * The form for editing the job type config entity.
+ * Form to add/edit Job Types.
  */
 class JobTypeForm extends EntityForm {
 
@@ -34,8 +34,6 @@ class JobTypeForm extends EntityForm {
       ],
       '#disabled' => !$contacts_job_type->isNew(),
     ];
-
-    /* You will need additional form elements for your custom properties. */
 
     return $form;
   }

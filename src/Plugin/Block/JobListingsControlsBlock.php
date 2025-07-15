@@ -27,28 +27,28 @@ class JobListingsControlsBlock extends BlockBase implements ContainerFactoryPlug
    *
    * @var \Drupal\Core\Entity\EntityTypeManagerInterface
    */
-  protected $entityTypeManager;
+  protected EntityTypeManagerInterface $entityTypeManager;
 
   /**
    * The current user.
    *
    * @var \Drupal\Core\Session\AccountProxyInterface
    */
-  protected $currentUser;
+  protected AccountProxyInterface $currentUser;
 
   /**
    * The time service.
    *
    * @var \Drupal\Component\Datetime\TimeInterface
    */
-  protected $time;
+  protected TimeInterface $time;
 
   /**
    * The current request.
    *
    * @var \Symfony\Component\HttpFoundation\Request
    */
-  protected $request;
+  protected Request $request;
 
   /**
    * Constructs a new JobListingsControlsBlock instance.
@@ -97,7 +97,7 @@ class JobListingsControlsBlock extends BlockBase implements ContainerFactoryPlug
   /**
    * {@inheritdoc}
    */
-  public function build() {
+  public function build(): array {
     /** @var \Drupal\views\Entity\View $view */
     $view = $this->entityTypeManager->getStorage('view')->load('contacts_jobs_list');
     if ($view && $display = $view->getDisplay('listings')) {
@@ -238,6 +238,9 @@ class JobListingsControlsBlock extends BlockBase implements ContainerFactoryPlug
    *
    * @return int
    *   The number of jobs.
+   *
+   * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
+   * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    */
   protected function getJobCount(string $status): int {
     $query = $this->entityTypeManager
@@ -246,6 +249,7 @@ class JobListingsControlsBlock extends BlockBase implements ContainerFactoryPlug
       ->count();
 
     $query->condition('uid', $this->currentUser->id());
+    $query->accessCheck();
 
     switch ($status) {
       case 'active':

@@ -1,8 +1,8 @@
-name: contacts_jobs_commerce
+name: Contacts Jobs Commerce
 type: module
 description: Commerce integration for the Contacts Job Board.
-package: Contacts
-core_version_requirement: ^9 || ^10
+package: Commerce
+core_version_requirement: ^9 || ^10 || ^11
 dependencies:
   - contacts_jobs:contacts_jobs
   - commerce:commerce_order

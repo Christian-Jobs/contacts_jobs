@@ -3,11 +3,11 @@
 namespace Drupal\contacts_jobs\Entity;
 
 use Drupal\Core\Cache\Cache;
-use Drupal\Core\Entity\EntityStorageInterface;
-use Drupal\Core\Field\BaseFieldDefinition;
 use Drupal\Core\Entity\ContentEntityBase;
 use Drupal\Core\Entity\EntityChangedTrait;
+use Drupal\Core\Entity\EntityStorageInterface;
 use Drupal\Core\Entity\EntityTypeInterface;
+use Drupal\Core\Field\BaseFieldDefinition;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\user\UserInterface;
 
@@ -63,7 +63,7 @@ use Drupal\user\UserInterface;
  *     "withdraw-form" = "/job/{contacts_job}/withdraw",
  *   },
  *   bundle_entity_type = "contacts_job_type",
- *   field_ui_base_route = "entity.contacts_job_type.edit_form",
+ *   field_ui_base_route = "entity.contacts_job_type.edit_form"
  * )
  */
 class Job extends ContentEntityBase implements JobInterface {
@@ -73,8 +73,8 @@ class Job extends ContentEntityBase implements JobInterface {
   /**
    * {@inheritdoc}
    */
-  public static function preCreate(EntityStorageInterface $storage_controller, array &$values) {
-    parent::preCreate($storage_controller, $values);
+  public static function preCreate(EntityStorageInterface $storage, array &$values): void {
+    parent::preCreate($storage, $values);
     $values += [
       'uid' => \Drupal::currentUser()->id(),
     ];
@@ -83,14 +83,14 @@ class Job extends ContentEntityBase implements JobInterface {
   /**
    * {@inheritdoc}
    */
-  public function getTitle() {
+  public function getTitle(): string {
     return $this->get('title')->value;
   }
 
   /**
    * {@inheritdoc}
    */
-  public function setTitle($title) {
+  public function setTitle(string $title): JobInterface {
     $this->set('title', $title);
     return $this;
   }
@@ -98,14 +98,14 @@ class Job extends ContentEntityBase implements JobInterface {
   /**
    * {@inheritdoc}
    */
-  public function getCreatedTime() {
+  public function getCreatedTime(): int {
     return $this->get('created')->value;
   }
 
   /**
    * {@inheritdoc}
    */
-  public function setCreatedTime($timestamp) {
+  public function setCreatedTime(int $timestamp): JobInterface {
     $this->set('created', $timestamp);
     return $this;
   }
@@ -113,21 +113,21 @@ class Job extends ContentEntityBase implements JobInterface {
   /**
    * {@inheritdoc}
    */
-  public function getOwner() {
+  public function getOwner(): UserInterface {
     return $this->get('uid')->entity;
   }
 
   /**
    * {@inheritdoc}
    */
-  public function getOwnerId() {
+  public function getOwnerId(): ?int {
     return $this->get('uid')->target_id;
   }
 
   /**
    * {@inheritdoc}
    */
-  public function setOwnerId($uid) {
+  public function setOwnerId($uid): JobInterface {
     $this->set('uid', $uid);
     return $this;
   }
@@ -135,7 +135,7 @@ class Job extends ContentEntityBase implements JobInterface {
   /**
    * {@inheritdoc}
    */
-  public function setOwner(UserInterface $account) {
+  public function setOwner(UserInterface $account): JobInterface {
     $this->set('uid', $account->id());
     return $this;
   }
@@ -143,7 +143,7 @@ class Job extends ContentEntityBase implements JobInterface {
   /**
    * {@inheritdoc}
    */
-  public function isClosed() {
+  public function isClosed(): bool {
     $closed = $this->get('closing')->value;
     return $closed !== NULL && $closed < time();
   }
@@ -158,7 +158,7 @@ class Job extends ContentEntityBase implements JobInterface {
   /**
    * {@inheritdoc}
    */
-  public function setClosingTime(?int $timestamp) {
+  public function setClosingTime(?int $timestamp): JobInterface {
     $this->set('closing', $timestamp);
     return $this;
   }
@@ -166,7 +166,7 @@ class Job extends ContentEntityBase implements JobInterface {
   /**
    * {@inheritdoc}
    */
-  public function isPublished() {
+  public function isPublished(): bool {
     if ($this->isWithdrawn() || $this->isClosed()) {
       return FALSE;
     }
@@ -179,7 +179,7 @@ class Job extends ContentEntityBase implements JobInterface {
 
     $now = \Drupal::service('datetime.time')->getRequestTime();
 
-    return $start < $now && ($end > $now || is_null($end));
+    return $start <= $now && ($end > $now || is_null($end));
   }
 
   /**
@@ -192,7 +192,7 @@ class Job extends ContentEntityBase implements JobInterface {
   /**
    * {@inheritdoc}
    */
-  public function setPublishStartTime(?int $timestamp) {
+  public function setPublishStartTime(?int $timestamp): JobInterface {
     $this->set('publish_start', $timestamp);
     return $this;
   }
@@ -213,13 +213,18 @@ class Job extends ContentEntityBase implements JobInterface {
     if ($end = $this->get('publish_end')->value) {
       $times[] = $end;
     }
+
+    if (empty($times)) {
+      return NULL;
+    }
+
     return min($times) ?: NULL;
   }
 
   /**
    * {@inheritdoc}
    */
-  public function setPublishEndTime(?int $timestamp) {
+  public function setPublishEndTime(?int $timestamp): JobInterface {
     $this->set('publish_end', $timestamp);
     return $this;
   }
@@ -227,13 +232,22 @@ class Job extends ContentEntityBase implements JobInterface {
   /**
    * {@inheritdoc}
    */
-  public function isPromoted() {
+  public function isPromoted(): bool {
     if (!$this->isPublished()) {
       return FALSE;
     }
+
+    // If no promoted start then not promoted.
+    if ($this->get('promoted_start')->isEmpty()) {
+      return FALSE;
+    }
+
     $start = $this->getPromotedStartTime();
     $end = $this->getPromotedEndTime();
-    return ($start < time() && $end > time()) ? TRUE : FALSE;
+
+    $now = \Drupal::service('datetime.time')->getRequestTime();
+
+    return $start <= $now && ($end > $now || is_null($end));
   }
 
   /**
@@ -249,7 +263,7 @@ class Job extends ContentEntityBase implements JobInterface {
   /**
    * {@inheritdoc}
    */
-  public function setPromotedStartTime(?int $timestamp) {
+  public function setPromotedStartTime(?int $timestamp): JobInterface {
     $this->set('promoted_start', $timestamp);
     return $this;
   }
@@ -262,7 +276,7 @@ class Job extends ContentEntityBase implements JobInterface {
       return NULL;
     }
 
-    // Cannot be promoted beyond the publish date, so take a max.
+    // Cannot be promoted beyond the publish end date, so take a max.
     $times = [$this->getPublishEndTime()];
     if ($end = $this->get('promoted_end')->value) {
       $times[] = (int) $end;
@@ -273,48 +287,64 @@ class Job extends ContentEntityBase implements JobInterface {
   /**
    * {@inheritdoc}
    */
-  public function setPromotedEndTime(?int $timestamp) {
+  public function setPromotedEndTime(?int $timestamp): JobInterface {
     $this->set('promoted_end', $timestamp);
     return $this;
   }
 
   /**
-   * Sets whether or not the job is withdrawn.
-   *
-   * @param bool $is_withdrawn
-   *   Whether the job should be marked as withdrawn.
-   *
-   * @return $this
-   *   Self.
+   * {@inheritdoc}
    */
-  public function setWithdrawn($is_withdrawn) {
+  public function setWithdrawn(bool $is_withdrawn): JobInterface {
     if ($is_withdrawn) {
       $time = time();
-      $this->set('withdrawn', $time);
+      $this->setWithdrawnTime($time);
       if ($this->isPublished()) {
         $this->setPublishEndTime($time);
       }
     }
     else {
-      $this->set('withdrawn', NULL);
+      $this->setWithdrawnTime(NULL);
     }
     return $this;
   }
 
   /**
-   * Whether the job is withdrawn.
-   *
-   * @return bool
-   *   Whether the job is withdrawn.
+   * {@inheritdoc}
    */
-  public function isWithdrawn() {
+  public function isWithdrawn(): bool {
     return (bool) $this->get('withdrawn')->value;
   }
 
   /**
    * {@inheritdoc}
    */
-  public static function baseFieldDefinitions(EntityTypeInterface $entity_type) {
+  public function getWithdrawnTime(): ?int {
+    if (!$this->isWithdrawn() || !$this->getPublishStartTime()) {
+      return NULL;
+    }
+
+    return (int) $this->get('withdrawn')->value;
+  }
+
+  /**
+   * Sets the Job withdrawn timestamp.
+   *
+   * @param int|null $timestamp
+   *   The Job withdrawn timestamp or NULL to clear.
+   *
+   * @return \Drupal\contacts_jobs\Entity\JobInterface
+   *   The called Job entity.
+   */
+  protected function setWithdrawnTime(?int $timestamp): JobInterface {
+    $this->set('withdrawn', $timestamp);
+    return $this;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public static function baseFieldDefinitions(EntityTypeInterface $entity_type): array {
     $fields = parent::baseFieldDefinitions($entity_type);
 
     $fields['title'] = BaseFieldDefinition::create('string')
@@ -494,36 +524,36 @@ class Job extends ContentEntityBase implements JobInterface {
   /**
    * {@inheritdoc}
    */
-  public function preSave(EntityStorageInterface $storage) {
+  public function preSave(EntityStorageInterface $storage): void {
     parent::preSave($storage);
 
     // Ensure we have a published end if we have a published start.
     if (!$this->get('publish_start')->isEmpty()) {
       if ($this->get('publish_end')->isEmpty()) {
         // Use the closing time if not otherwise set.
-        $this->set('publish_end', $this->getClosingTime());
+        $this->setPublishEndTime($this->getClosingTime());
       }
     }
     else {
-      $this->set('publish_end', NULL);
+      $this->setPublishEndTime(NULL);
     }
 
     // Ensure we have a promoted end if we have a promoted start.
     if (!$this->get('promoted_start')->isEmpty()) {
       if ($this->get('promoted_end')->isEmpty()) {
         // Use the unpublish time if not otherwise set.
-        $this->set('promoted_end', $this->getPublishEndTime());
+        $this->setPromotedEndTime($this->getPublishEndTime());
       }
     }
     else {
-      $this->set('promoted_end', NULL);
+      $this->setPromotedEndTime(NULL);
     }
   }
 
   /**
    * {@inheritdoc}
    */
-  public function getCacheTagsToInvalidate() {
+  public function getCacheTagsToInvalidate(): array {
     $tags = parent::getCacheTagsToInvalidate();
     return Cache::mergeTags($tags, [
       'contacts_job:user:' . $this->getOwnerId(),

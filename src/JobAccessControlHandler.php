@@ -45,6 +45,10 @@ class JobAccessControlHandler extends EntityAccessControlHandler {
 
       // Either staff or the submitter can withdraw active jobs.
       case 'withdraw':
+        // Either staff or the submitter can withdraw.
+        if (!$entity->getPublishEndTime() || $entity->isWithdrawn()) {
+          return AccessResult::forbidden()->setCacheMaxAge(0);
+        }
         return AccessResult::allowedIfHasPermission($account, 'edit job entities')
           ->orIf(
             AccessResult::allowedIfHasPermission($account, 'edit own job entities')
@@ -57,7 +61,8 @@ class JobAccessControlHandler extends EntityAccessControlHandler {
           ->orIf(
             AccessResult::forbiddenIf($entity->isPublished())
               ->addCacheableDependency($entity)
-          );
+          )
+          ->setCacheMaxAge(0);
 
       // Update is an administrative operation. Modify is the front end version.
       case 'update':
