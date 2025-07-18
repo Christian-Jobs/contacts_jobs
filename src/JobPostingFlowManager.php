@@ -180,7 +180,7 @@ class JobPostingFlowManager {
     }
 
     // Fire off an event for other modules to modify the steps.
-    $this->eventDispatcher->dispatch($event::NAME, $event);
+    $this->eventDispatcher->dispatch($event, $event::NAME);
     return $event->getSteps();
   }
 
