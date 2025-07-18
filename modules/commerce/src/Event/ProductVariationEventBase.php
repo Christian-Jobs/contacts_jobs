@@ -26,42 +26,42 @@ abstract class ProductVariationEventBase extends Event {
    *
    * @var \Drupal\commerce_product\ProductVariationStorageInterface
    */
-  protected $storage;
+  protected ContentEntityStorageInterface $storage;
 
   /**
    * The currency code we are interested in.
    *
-   * @var string
+   * @var string|null
    */
-  protected $currencyCode;
+  protected string|null $currencyCode;
 
   /**
    * The variation SKU suffix.
    *
    * @var string
    */
-  protected $variationSuffix;
+  protected string $variationSuffix;
 
   /**
    * The strength of the variation suffix requirement.
    *
    * @var string
    */
-  protected $variationStrength = self::VARIATION_PREFERRED;
+  protected string $variationStrength = self::VARIATION_PREFERRED;
 
   /**
    * Products that are allowed.
    *
    * @var int[]
    */
-  protected $allowedProductIds = [];
+  protected array $allowedProductIds = [];
 
   /**
    * Products that are dis-allowed.
    *
    * @var int[]
    */
-  protected $disallowedProductIds = [];
+  protected array $disallowedProductIds = [];
 
   /**
    * Construct the event.
