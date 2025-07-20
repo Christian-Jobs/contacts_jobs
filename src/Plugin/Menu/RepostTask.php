@@ -15,7 +15,7 @@ class RepostTask extends LocalTaskDefault {
   /**
    * {@inheritdoc}
    */
-  public function getTitle(Request $request = NULL, RouteMatchInterface $current_route_match = NULL) {
+  public function getTitle(?Request $request = NULL, ?RouteMatchInterface $current_route_match = NULL) {
     $key = 'post';
     /** @var \Drupal\contacts_jobs\Entity\JobInterface $job */
     $job = $current_route_match->getParameter('contacts_job');

@@ -70,7 +70,7 @@ class JobPostingStep implements RefinableCacheableDependencyInterface {
    * @param array $route_parameters
    *   Additional route parameters. {contacts_job} will be added automatically.
    */
-  public function __construct(string $route_name, $title, float $weight = NULL, $next = NULL, $previous = NULL, array $route_parameters = []) {
+  public function __construct(string $route_name, $title, ?float $weight = NULL, $next = NULL, $previous = NULL, array $route_parameters = []) {
     $this->routeName = $route_name;
     $this->routeParameters = $route_parameters;
     $this->title = $title;
