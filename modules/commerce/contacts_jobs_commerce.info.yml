@@ -5,6 +5,7 @@ package: Commerce
 core_version_requirement: ^9 || ^10 || ^11
 dependencies:
   - contacts_jobs:contacts_jobs
+  - commerce:commerce_number_pattern
   - commerce:commerce_order
   - commerce:commerce_payment
   - commerce:commerce_product
