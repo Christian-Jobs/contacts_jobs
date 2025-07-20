@@ -32,8 +32,10 @@ function contacts_jobs_help($route_name, RouteMatchInterface $route_match) {
  * Implements hook_entity_type_build().
  */
 function contacts_jobs_entity_type_build(array &$entity_types) {
-  /** @var \Drupal\Core\Entity\EntityTypeInterface[] $entity_types */
-  $entity_types['profile']->setFormClass('post_employer', EmployerForm::class);
+  if (!empty($entity_types['profile'])) {
+    /** @var \Drupal\Core\Entity\EntityTypeInterface[] $entity_types */
+    $entity_types['profile']->setFormClass('post_employer', EmployerForm::class);
+  }
 }
 
 /**
