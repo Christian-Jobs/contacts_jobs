@@ -247,8 +247,15 @@ class PaymentDetailsForm extends FormBase {
     // Core bug #1988968 doesn't allow the payment method add form JS to depend
     // on an external library, so the libraries need to be preloaded here.
     foreach ($payment_gateways as $payment_gateway) {
-      foreach ($payment_gateway->getPlugin()->getLibraries() as $library) {
-        $form['#attached']['library'][] = $library;
+      $plugin = $payment_gateway->getPlugin();
+      // Use the new getLibraries method if available, otherwise use the old one.
+      if (is_callable([$plugin, 'getLibraries'])) {
+        foreach ($plugin->getLibraries() as $library) {
+          $form['#attached']['library'][] = $library;
+        }
+      }
+      else {
+        $form['#attached']['library'][] = $plugin->getJsLibrary();
       }
     }
 
