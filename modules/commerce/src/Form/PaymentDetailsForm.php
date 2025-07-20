@@ -641,7 +641,7 @@ class PaymentDetailsForm extends FormBase {
       $this->flowManager->getActiveWorkflow(),
       $this->entityTypeManager->getStorage('commerce_product')
     );
-    $this->eventDispatcher->dispatch($event::NAME, $event);
+    $this->eventDispatcher->dispatch($event, $event::NAME);;
     $variation = $event->getProductVariation();
     // Don't create the order if there isn't a variation.
     if (!$variation) {
