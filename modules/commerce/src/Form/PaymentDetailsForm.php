@@ -254,8 +254,8 @@ class PaymentDetailsForm extends FormBase {
           $form['#attached']['library'][] = $library;
         }
       }
-      else {
-        $form['#attached']['library'][] = $plugin->getJsLibrary();
+      else if ($library = $plugin->getJsLibrary()) {
+        $form['#attached']['library'][] = $library;
       }
     }
 
