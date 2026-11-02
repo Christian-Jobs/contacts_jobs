@@ -248,13 +248,13 @@ class PaymentDetailsForm extends FormBase {
     // on an external library, so the libraries need to be preloaded here.
     foreach ($payment_gateways as $payment_gateway) {
       $plugin = $payment_gateway->getPlugin();
-      // Use the new getLibraries method if available, otherwise use the old one.
+      // Prefer getLibraries(), retaining compatibility with older gateways.
       if (is_callable([$plugin, 'getLibraries'])) {
         foreach ($plugin->getLibraries() as $library) {
           $form['#attached']['library'][] = $library;
         }
       }
-      else if ($library = $plugin->getJsLibrary()) {
+      elseif ($library = $plugin->getJsLibrary()) {
         $form['#attached']['library'][] = $library;
       }
     }
@@ -639,7 +639,6 @@ class PaymentDetailsForm extends FormBase {
         'contacts_job' => $job->id(),
         'state' => 'draft',
       ]);
-    /** @var \Drupal\commerce_order\Entity\OrderInterface|false $this->order */
     $this->order = reset($orders);
 
     // Trigger the product variation event to determine what to use.
@@ -648,7 +647,7 @@ class PaymentDetailsForm extends FormBase {
       $this->flowManager->getActiveWorkflow(),
       $this->entityTypeManager->getStorage('commerce_product')
     );
-    $this->eventDispatcher->dispatch($event, $event::NAME);;
+    $this->eventDispatcher->dispatch($event, $event::NAME);
     $variation = $event->getProductVariation();
     // Don't create the order if there isn't a variation.
     if (!$variation) {

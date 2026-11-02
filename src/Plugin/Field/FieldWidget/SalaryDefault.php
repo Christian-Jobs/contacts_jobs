@@ -83,6 +83,7 @@ class SalaryDefault extends WidgetBase {
       ],
     ];
 
+    $currency_repository = NULL;
     if (\Drupal::moduleHandler()->moduleExists('commerce_price')) {
       /** @var \CommerceGuys\Intl\Currency\CurrencyRepositoryInterface $currency_repository */
       $currency_repository = \Drupal::service('commerce_price.currency_repository');
@@ -115,7 +116,7 @@ class SalaryDefault extends WidgetBase {
 
       $currency_options = [];
       foreach ($currency_codes as $currency_code) {
-        $currency_options[$currency_code] = $currency_repository->get($currency_code)->getName();
+        $currency_options[$currency_code] = $currency_repository ? $currency_repository->get($currency_code)->getName() : $currency_code;
       }
 
       $element['currency_code'] = [

@@ -5,6 +5,7 @@ namespace Drupal\contacts_jobs;
 use Drupal\contacts_jobs\Entity\JobInterface;
 use Drupal\contacts_jobs\Event\JobPostingFlowEvent;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Extension\ModuleHandlerInterface;
 use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\Url;
@@ -39,6 +40,13 @@ class JobPostingFlowManager {
   protected $eventDispatcher;
 
   /**
+   * The module handler.
+   *
+   * @var \Drupal\Core\Extension\ModuleHandlerInterface
+   */
+  protected ModuleHandlerInterface $moduleHandler;
+
+  /**
    * The active workflow.
    *
    * @var string|false
@@ -61,11 +69,14 @@ class JobPostingFlowManager {
    *   The current route match.
    * @param \Symfony\Component\EventDispatcher\EventDispatcherInterface $event_dispatcher
    *   The event dispatcher.
+   * @param \Drupal\Core\Extension\ModuleHandlerInterface $module_handler
+   *   The module handler.
    */
-  public function __construct(RequestStack $request_stack, RouteMatchInterface $route_match, EventDispatcherInterface $event_dispatcher) {
+  public function __construct(RequestStack $request_stack, RouteMatchInterface $route_match, EventDispatcherInterface $event_dispatcher, ModuleHandlerInterface $module_handler) {
     $this->request = $request_stack->getCurrentRequest();
     $this->routeMatch = $route_match;
     $this->eventDispatcher = $event_dispatcher;
+    $this->moduleHandler = $module_handler;
   }
 
   /**
@@ -268,8 +279,16 @@ class JobPostingFlowManager {
       $actions['cancel']['#url'] = Url::fromUserInput($this->request->query->get('destination'));
     }
     elseif (!$job || $job->isNew()) {
-      $actions['cancel']['#title'] = new TranslatableMarkup('Cancel');
-      $actions['cancel']['#url'] = Url::fromRoute('view.contacts_jobs_list.listings');
+      $route = 'view.contacts_jobs_list.listings';
+      // Preserve the hook provided by the upstream 1.x job form.
+      $this->moduleHandler->invokeAll('contacts_jobs_alter_cancel_route', [&$route]);
+      if ($route) {
+        $actions['cancel']['#title'] = new TranslatableMarkup('Cancel');
+        $actions['cancel']['#url'] = Url::fromRoute($route);
+      }
+      else {
+        unset($actions['cancel']);
+      }
     }
     else {
       $actions['cancel']['#url'] = $job->toUrl();

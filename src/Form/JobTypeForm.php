@@ -58,6 +58,7 @@ class JobTypeForm extends EntityForm {
         ]));
     }
     $form_state->setRedirectUrl($contacts_job_type->toUrl('collection'));
+    return $status;
   }
 
 }

@@ -249,7 +249,7 @@ class PaymentProcessForm extends FormBase {
   protected function buildReturnUrl(): Url {
     return Url::fromRoute('contacts_jobs_commerce.payment.return', [
       'commerce_order' => $this->order->id(),
-      'workflow' => $this->workflow,
+      'workflow' => $this->flowManager->getActiveWorkflow(),
     ], ['absolute' => TRUE]);
   }
 
@@ -262,7 +262,7 @@ class PaymentProcessForm extends FormBase {
   protected function buildCancelUrl(): Url {
     return Url::fromRoute('contacts_jobs_commerce.payment.cancel', [
       'commerce_order' => $this->order->id(),
-      'workflow' => $this->workflow,
+      'workflow' => $this->flowManager->getActiveWorkflow(),
     ], ['absolute' => TRUE]);
   }
 
@@ -293,11 +293,11 @@ class PaymentProcessForm extends FormBase {
         'contacts_job' => $job->id(),
         'state' => 'draft',
       ]);
-    /** @var \Drupal\commerce_order\Entity\OrderInterface|false $this->order */
-    $this->order = reset($orders);
-    if (!$this->order) {
+    $order = reset($orders);
+    if (!$order) {
       throw new \InvalidArgumentException('Unable to find the order for this job.');
     }
+    $this->order = $order;
   }
 
   /**

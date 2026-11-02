@@ -18,7 +18,9 @@ function contacts_jobs_commerce_install($is_syncing) {
 
   $definition_manager = \Drupal::entityDefinitionUpdateManager();
   $definition_listener = \Drupal::service('field_definition.listener');
-  foreach (FieldHelper::getBundleFieldDefinitions() as $definition) {
+  $definitions = FieldHelper::getBundleFieldDefinitions('commerce_order', 'contacts_job')
+    + FieldHelper::getBundleFieldDefinitions('commerce_product', 'contacts_job_posting');
+  foreach ($definitions as $definition) {
     $definition_manager
       ->installFieldStorageDefinition(
         $definition->getName(),
