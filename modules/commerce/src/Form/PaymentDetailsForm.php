@@ -343,7 +343,9 @@ class PaymentDetailsForm extends FormBase {
 
         if (empty($intent)) {
           $this->order->set('payment_method', $payment_method);
-          $intent = $gateway_plugin->createPaymentIntent($this->order, FALSE);
+          $intent = $gateway_plugin->createPaymentIntent($this->order, [
+            'capture_method' => 'manual',
+          ]);
         }
         elseif ($payment_method->getRemoteId() !== $intent->payment_method) {
           $this->order->set('payment_method', $payment_method);
@@ -539,7 +541,7 @@ class PaymentDetailsForm extends FormBase {
         // The payment method was just created.
         $payment_method = $inline_form->getEntity();
 
-        if ($payment_gateway_plugin instanceof StripeInterface) {
+        if ($payment_gateway_plugin instanceof StripeInterface && $payment_method->isReusable()) {
           $method = PaymentMethod::retrieve($payment_method->getRemoteId());
           $customer_id = $this->getRemoteCustomerId($this->order->getCustomer(), $payment_gateway);
           $method->attach(['customer' => $customer_id]);

@@ -10,7 +10,7 @@
   "minimum-stability": "dev",
   "support": {
     "issues": "https://www.drupal.org/project/issues/contacts_jobs",
-    "source": "http://cgit.drupalcode.org/contacts_jobs"
+    "source": "https://github.com/Christian-Jobs/contacts_jobs"
   },
   "require": {
     "drupal/commerce": "^2.10 || ^3.3",
